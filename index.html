@@ -172,7 +172,6 @@
             <i data-lucide="lock" class="w-3.5 h-3.5 theme-accent"></i> كلمة المرور
           </label>
           <input type="password" id="admin-password-input" required placeholder="أدخل كلمة المرور..." class="w-full px-4 py-3 rounded-xl theme-input text-sm" />
-          <p class="text-[11px] theme-text-muted mt-1.5">كلمة المرور الافتراضية: <code class="theme-accent font-mono">admin123</code></p>
         </div>
         <button type="submit" class="w-full py-3 rounded-xl font-bold theme-bg-accent transition-all flex items-center justify-center gap-2 text-sm">
           <i data-lucide="log-in" class="w-4 h-4"></i> تسجيل الدخول
@@ -201,8 +200,19 @@
   </div>
 
   <script type="module">
-    const appId = typeof __app_id !== 'undefined' ? __app_id : 'maktabat-tayba-v2';
-    let db = null, auth = null, currentUser = null, firebaseEnabled = false, fbApi = null;
+    // ===== إعدادات Firebase: الصق قيمتي apiKey و appId فقط =====
+    const firebaseConfig = {
+      apiKey: "AIzaSyAO3FX_nH2l5uH-wqL3Dcx8IbToiVIN720",
+      appId: "1:410760950802:web:e53a54a852a98e259c14cb",
+      authDomain: "taiba-library.firebaseapp.com",
+      projectId: "taiba-library",
+      storageBucket: "taiba-library.firebasestorage.app",
+      messagingSenderId: "410760950802",
+      measurementId: "G-FYNTED44SX"
+    };
+    const BOOKS = 'Books';          // مجموعة Firestore
+    const META_ID = '_settings';    // مستند الإعدادات والتصنيفات داخلها
+    let db = null, fs = null;
 
     // الشعار الافتراضي الدائري لـ مكتبة طيبة (مطابق للهوية البصرية)
     const DEFAULT_LOGO_SVG = `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
@@ -361,120 +371,100 @@
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 250); }, 2800);
     }
 
-    // تحميل Firebase ديناميكيًا فقط عند توفر الإعدادات حتى لا يتوقف التطبيق دون إنترنت أو خارج بيئة الاستضافة
+    // يحمي المستندات القديمة أو الناقصة (مثل مستند بحقل title فقط)
+    function toIso(v) {
+      if (!v) return '';
+      const d = v.toDate ? v.toDate() : new Date(v);
+      return isNaN(d) ? '' : d.toISOString();
+    }
+    function normalizeBook(id, d) {
+      return {
+        ...d, id,
+        title: String(d.title || 'بدون عنوان'),
+        author: d.author || '',
+        category: d.category || '',
+        quantity: Number(d.quantity || 0),
+        views: Number(d.views || 0),
+        createdAt: toIso(d.createdAt),
+        updatedAt: toIso(d.updatedAt)
+      };
+    }
+
+    // إعادة رسم لا تمسح ما يكتبه المستخدم عند وصول تحديث
+    function safeRender() {
+      const admin = state.mode === 'admin' && state.isAdminAuth;
+      if (admin && ['add-book', 'settings'].includes(state.adminPage)) return;
+      const el = document.activeElement;
+      if (el && el.matches('#app-root input:not([type=checkbox]), #app-root textarea, #app-root select')) {
+        if (admin) { if (state.adminPage === 'books') app.updateAdminBooksTable(); }
+        else if (state.visitorPage === 'books') app.updateVisitorBooksResults();
+        return;
+      }
+      app.render();
+    }
+
     async function initFirestore() {
-      if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+      if (firebaseConfig.apiKey.startsWith('PASTE_')) {
+        toast('لم تتم إضافة مفاتيح Firebase بعد', 'warning');
+        return;
+      }
       try {
-        const [appMod, authMod, fsMod] = await Promise.all([
+        const [appMod, fsMod] = await Promise.all([
           import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
           import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
         ]);
-        const configObj = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        const fbApp = appMod.initializeApp(configObj);
-        db = fsMod.getFirestore(fbApp);
-        auth = authMod.getAuth(fbApp);
-        fbApi = fsMod;
-        firebaseEnabled = true;
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await authMod.signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await authMod.signInAnonymously(auth);
-        }
-        currentUser = auth.currentUser;
-        if (!currentUser) return;
-
-        const booksRef = fbApi.collection(db, 'artifacts', appId, 'public', 'data', 'books');
-        fbApi.onSnapshot(booksRef, (snap) => {
-          state.books = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-          persistLocalState();
-          app.render();
-        }, (e) => console.error('Books sync error:', e));
-
-        const catsRef = fbApi.collection(db, 'artifacts', appId, 'public', 'data', 'categories');
-        fbApi.onSnapshot(catsRef, (snap) => {
-          if (snap.empty) {
-            DEFAULT_CATEGORIES.forEach(c => fbApi.setDoc(fbApi.doc(catsRef, c.id), c));
-          } else {
-            state.categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
-            persistLocalState();
-            app.render();
+        const fbApp = appMod.initializeApp(firebaseConfig);
+        fs = fsMod;
+        db = fs.initializeFirestore(fbApp, {
+          localCache: fs.persistentLocalCache({ tabManager: fs.persistentMultipleTabManager() })
+        });
+        // بدون orderBy حتى لا تُستبعد المستندات التي لا تحتوي على createdAt
+        fs.onSnapshot(fs.collection(db, BOOKS), (snap) => {
+          if (snap.empty && snap.metadata.fromCache) return;
+          state.books = snap.docs.filter(d => d.id !== META_ID).map(d => normalizeBook(d.id, d.data()));
+          const meta = snap.docs.find(d => d.id === META_ID)?.data();
+          if (meta) {
+            ['libName', 'tagline', 'logoUrl'].forEach(k => { if (typeof meta[k] === 'string') state.settings[k] = meta[k]; });
+            if (Array.isArray(meta.categories)) state.categories = meta.categories;
+            document.title = `${state.settings.libName} | الفهرس الإلكتروني الرسمي`;
           }
-        }, (e) => console.error('Categories sync error:', e));
-
-        const settingsRef = fbApi.collection(db, 'artifacts', appId, 'public', 'data', 'settings');
-        fbApi.onSnapshot(settingsRef, (snap) => {
-          snap.docs.forEach(d => {
-            if (d.id === 'main') {
-              state.settings = { ...state.settings, ...d.data() };
-              document.title = `${state.settings.libName} | الفهرس الإلكتروني الرسمي`;
-              persistLocalState();
-              app.render();
-            }
-          });
-        }, (e) => console.error('Settings sync error:', e));
+          persistLocalState();
+          safeRender();
+        }, (e) => {
+          console.error('Sync error:', e);
+          toast('تعذرت المزامنة: تحقق من قواعد Firestore', 'error');
+        });
       } catch (e) {
-        firebaseEnabled = false;
+        db = null;
         console.warn('Firestore init fallback to localStorage:', e);
+        toast('تعذر الاتصال بالسحابة، يتم العرض من الجهاز', 'warning');
       }
     }
 
-    async function dbSaveBook(book) {
+    // لا ننتظر رد الخادم حتى لا تتجمد الواجهة دون إنترنت
+    function cloudWrite(op) {
       persistLocalState();
-      if (firebaseEnabled && currentUser && fbApi) {
-        try {
-          await fbApi.setDoc(fbApi.doc(db, 'artifacts', appId, 'public', 'data', 'books', book.id), book);
-        } catch (e) {
-          console.error('Save book sync error:', e);
-          toast('تم الحفظ محليًا لكن تعذرت المزامنة مع السحابة', 'warning');
-        }
-      }
+      if (!db) return;
+      const fail = (e) => { console.error(e); toast('تعذر الحفظ في السحابة', 'error'); };
+      try { op().catch(fail); } catch (e) { fail(e); }
     }
-    async function dbDeleteBook(id) {
-      persistLocalState();
-      if (firebaseEnabled && currentUser && fbApi) {
-        try {
-          await fbApi.deleteDoc(fbApi.doc(db, 'artifacts', appId, 'public', 'data', 'books', id));
-        } catch (e) {
-          console.error('Delete book sync error:', e);
-          toast('تعذر حذف الكتاب من السحابة', 'warning');
-        }
-      }
+    function dbSaveBook(book) {
+      const { id, ...data } = book;
+      cloudWrite(() => fs.setDoc(fs.doc(db, BOOKS, id), data));
     }
-    async function dbSaveCategory(cat) {
-      persistLocalState();
-      if (firebaseEnabled && currentUser && fbApi) {
-        try {
-          await fbApi.setDoc(fbApi.doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id), cat);
-        } catch (e) {
-          console.error('Save category sync error:', e);
-          toast('تعذرت مزامنة التصنيف مع السحابة', 'warning');
-        }
-      }
+    function dbAddView(id) {
+      cloudWrite(() => fs.updateDoc(fs.doc(db, BOOKS, id), { views: fs.increment(1) }));
     }
-    async function dbDeleteCategory(id) {
-      persistLocalState();
-      if (firebaseEnabled && currentUser && fbApi) {
-        try {
-          await fbApi.deleteDoc(fbApi.doc(db, 'artifacts', appId, 'public', 'data', 'categories', id));
-        } catch (e) {
-          console.error('Delete category sync error:', e);
-          toast('تعذر حذف التصنيف من السحابة', 'warning');
-        }
-      }
+    function dbDeleteBook(id) {
+      cloudWrite(() => fs.deleteDoc(fs.doc(db, BOOKS, id)));
     }
-    async function dbSaveSettings() {
-      persistLocalState();
-      if (firebaseEnabled && currentUser && fbApi) {
-        try {
-          await fbApi.setDoc(fbApi.doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main'), state.settings);
-        } catch (e) {
-          console.error('Save settings sync error:', e);
-          toast('تعذرت مزامنة الإعدادات مع السحابة', 'warning');
-        }
-      }
+    // كلمة المرور لا تُرفع إلى السحابة
+    function dbSaveSettings() {
+      const { libName, tagline, logoUrl } = state.settings;
+      cloudWrite(() => fs.setDoc(fs.doc(db, BOOKS, META_ID), { libName, tagline, logoUrl, categories: state.categories }));
     }
+    const dbSaveCategory = dbSaveSettings;
+    const dbDeleteCategory = dbSaveSettings;
 
     function renderLogo(sizeCls = 'w-10 h-10') {
       const inner = state.settings.logoUrl
@@ -732,7 +722,7 @@
         if (!book) return;
         if (countView) {
           book.views = (book.views || 0) + 1;
-          await dbSaveBook(book);
+          dbAddView(book.id);
         }
 
         const avail = getAvailability(book);
@@ -1717,21 +1707,29 @@
           e.target.value = '';
           return;
         }
-        if (file.size > 700 * 1024) {
-          toast('حجم الصورة كبير (يفضل أقل من 700 كيلوبايت لضمان سرعة الحفظ والمزامنة)', 'warning');
-        }
-        const r = new FileReader();
-        r.onload = () => {
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          const k = Math.min(1, 600 / Math.max(img.width, img.height));
+          const c = document.createElement('canvas');
+          c.width = Math.round(img.width * k);
+          c.height = Math.round(img.height * k);
+          const ctx = c.getContext('2d');
+          ctx.fillStyle = '#E5C98B';
+          ctx.fillRect(0, 0, c.width, c.height);
+          ctx.drawImage(img, 0, 0, c.width, c.height);
           const input = document.getElementById(targetId);
-          if (input) input.value = r.result;
+          if (input) input.value = c.toDataURL('image/jpeg', 0.8);
+          URL.revokeObjectURL(url);
           toast(successMsg);
           e.target.value = '';
         };
-        r.onerror = () => {
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
           toast('تعذرت قراءة ملف الصورة', 'error');
           e.target.value = '';
         };
-        r.readAsDataURL(file);
+        img.src = url;
       },
 
       uploadCover(e) {
