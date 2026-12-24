@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>مكتبة طيبة | الفهرس الإلكتروني الرسمي</title>
+  <!-- Favicon & PWA & Mobile App Meta -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='57' fill='%23E5C98B' stroke='%238C6D46' stroke-width='4'/%3E%3Ctext x='60' y='72' text-anchor='middle' font-family='serif' font-weight='700' font-size='44' fill='%23000'%3E%D8%B7%3C/text%3E%3C/svg%3E" />
+  <link rel="manifest" href="./manifest.json" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="مكتبة طيبة" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <!-- Google Fonts: Cairo & Tajawal & Amiri -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;500;600;700;800&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Tajawal', 'Cairo', 'sans-serif'],
+            display: ['Cairo', 'Tajawal', 'sans-serif'],
+            logo: ['Amiri', 'serif'],
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* نظام الألوان الموحد: أبيض وبيج (فاتح) / أسود AMOLED وبيج (داكن) */
+    :root {
+      color-scheme: light;
+      --bg-main: #FFFFFF;
+      --bg-main-translucent: rgba(255, 255, 255, 0.9);
+      --bg-card: #FAF6EF;
+      --bg-card-translucent: rgba(250, 246, 239, 0.95);
+      --bg-elevated: #FFFFFF;
+      --border-color: #E5D7BF;
+      --text-main: #1A1610;
+      --text-muted: #6E5D46;
+      --accent: #9E7E47;
+      --accent-bright: #C4A46A;
+      --accent-text: #FFFFFF;
+      --accent-soft: rgba(158, 126, 71, 0.12);
+      --accent-border-soft: rgba(158, 126, 71, 0.35);
+    }
+    html.dark {
+      color-scheme: dark;
+      --bg-main: #000000;
+      --bg-main-translucent: rgba(0, 0, 0, 0.9);
+      --bg-card: #0D0C0A;
+      --bg-card-translucent: rgba(13, 12, 10, 0.95);
+      --bg-elevated: #14120F;
+      --border-color: #2A241C;
+      --text-main: #F7F2E8;
+      --text-muted: #B8A88A;
+      --accent: #D9BF86;
+      --accent-bright: #E5C98B;
+      --accent-text: #000000;
+      --accent-soft: rgba(217, 191, 134, 0.12);
+      --accent-border-soft: rgba(217, 191, 134, 0.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-main);
+      font-family: 'Tajawal', 'Cairo', sans-serif;
+      transition: background-color 0.25s ease, color 0.25s ease;
+    }
+    .book-cover-ratio { aspect-ratio: 2 / 3; }
+    .fade-in { animation: fadeIn 0.25s ease-out forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* شريط تمرير متناسق */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg-main); }
+    ::-webkit-scrollbar-thumb { background: var(--border-color); border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+    #toast-container {
+      position: fixed;
+      bottom: 5rem;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 120;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+      pointer-events: none;
+    }
+    @media (min-width: 1024px) {
+      #toast-container { bottom: 1.5rem; }
+    }
+  </style>
+  <style type="text/tailwindcss">
+    /* وضع كلاسات السمة ضمن @layer components حتى لا تتفوق على أدوات Tailwind مثل hover:border-[var(--accent)] */
+    @layer components {
+      .theme-card {
+        background-color: var(--bg-card);
+        border: 1px solid var(--border-color);
+      }
+      .theme-elevated {
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-color);
+      }
+      .theme-border { border-color: var(--border-color); }
+      .theme-text-muted { color: var(--text-muted); }
+      .theme-accent { color: var(--accent); }
+      .theme-bg-accent {
+        background-color: var(--accent);
+        color: var(--accent-text);
+      }
+      .theme-bg-accent:hover { background-color: var(--accent-bright); }
+      .theme-input {
+        background-color: var(--bg-elevated);
+        border: 1px solid var(--border-color);
+        color: var(--text-main);
+      }
+      .theme-input:focus {
+        outline: none;
+        border-color: var(--accent);
+        box-shadow: 0 0 0 2px var(--accent-soft);
+      }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-[#D9BF86]/30">
+
+  <!-- حاوية الإشعارات (Toast) -->
+  <div id="toast-container"></div>
+
+  <!-- الجذر الرئيسي للتطبيق (يتم التبديل بين واجهة الزوار ولوحة الإدارة) -->
+  <div id="app-root" class="min-h-screen flex flex-col"></div>
+
+  <!-- نافذة تفاصيل الكتاب -->
+  <div id="book-modal" onclick="if(event.target===this) app.closeModal('book-modal')" class="hidden fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm p-3 sm:p-6 flex items-start justify-center">
+    <div class="relative w-full max-w-4xl theme-card rounded-3xl shadow-2xl my-4 overflow-hidden fade-in">
+      <div id="book-modal-content"></div>
+    </div>
+  </div>
+
+  <!-- نافذة تسجيل دخول الإدارة -->
+  <div id="admin-login-modal" onclick="if(event.target===this) app.closeModal('admin-login-modal')" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-md theme-card rounded-3xl p-6 sm:p-8 shadow-2xl fade-in">
+      <div class="flex items-center justify-between mb-6 pb-4 border-b theme-border">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center">
+            <i data-lucide="shield-check" class="w-5 h-5 theme-accent"></i>
+          </div>
+          <div>
+            <h3 class="font-display font-bold text-lg">دخول لوحة الإدارة</h3>
+            <p class="text-xs theme-text-muted">مخصصة لمسؤول المكتبة فقط</p>
+          </div>
+        </div>
+        <button onclick="app.closeModal('admin-login-modal')" title="إغلاق" class="p-2 rounded-xl hover:bg-[var(--accent-soft)]">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <form onsubmit="app.handleAdminLogin(event)" class="space-y-4">
+        <div>
+          <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted">
+            <i data-lucide="lock" class="w-3.5 h-3.5 theme-accent"></i> كلمة المرور
+          </label>
+          <input type="password" id="admin-password-input" required placeholder="أدخل كلمة المرور..." class="w-full px-4 py-3 rounded-xl theme-input text-sm" />
+          <p class="text-[11px] theme-text-muted mt-1.5">كلمة المرور الافتراضية: <code class="theme-accent font-mono">admin123</code></p>
+        </div>
+        <button type="submit" class="w-full py-3 rounded-xl font-bold theme-bg-accent transition-all flex items-center justify-center gap-2 text-sm">
+          <i data-lucide="log-in" class="w-4 h-4"></i> تسجيل الدخول
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- نافذة التأكيد المخصصة -->
+  <div id="confirm-modal" onclick="if(event.target===this) app.closeModal('confirm-modal')" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="w-full max-w-sm theme-card rounded-3xl p-6 shadow-2xl fade-in text-center">
+      <div class="w-12 h-12 rounded-2xl bg-red-500/10 text-red-400 flex items-center justify-center mx-auto mb-4">
+        <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+      </div>
+      <h3 id="confirm-title" class="font-display font-bold text-lg mb-2">تأكيد الإجراء</h3>
+      <p id="confirm-message" class="text-sm theme-text-muted mb-6">هل أنت متأكد من المتابعة؟</p>
+      <div class="flex items-center gap-3">
+        <button id="confirm-yes-btn" class="flex-1 py-2.5 rounded-xl font-bold bg-red-500 text-white hover:bg-red-600 transition-colors text-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="check" class="w-4 h-4"></i> تأكيد
+        </button>
+        <button onclick="app.closeModal('confirm-modal')" class="flex-1 py-2.5 rounded-xl font-medium theme-elevated hover:border-[var(--accent)] transition-colors text-sm flex items-center justify-center gap-1.5">
+          <i data-lucide="x" class="w-4 h-4"></i> إلغاء
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module">
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'maktabat-tayba-v2';
+    let db = null, auth = null, currentUser = null, firebaseEnabled = false, fbApi = null;
+
+    // الشعار الافتراضي الدائري لـ مكتبة طيبة (مطابق للهوية البصرية)
+    const DEFAULT_LOGO_SVG = `<svg viewBox="0 0 120 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+      <circle cx="60" cy="60" r="57" fill="#E5C98B" stroke="#FFFFFF" stroke-width="3"/>
+      <circle cx="60" cy="60" r="53" fill="none" stroke="#8C6D46" stroke-width="1.5"/>
+      <text x="60" y="67" text-anchor="middle" font-family="Amiri, serif" font-weight="700" font-size="25" fill="#000000">مكتبة طيبة</text>
+    </svg>`;
+
+    const DEFAULT_CATEGORIES = [
+      {
+        id: 'cat-school',
+        name: 'الكتب المدرسية',
+        icon: 'graduation-cap',
+        subcategories: ['التحضيري', 'الابتدائي', 'المتوسط', 'الثانوي', 'الجامعي']
+      },
+      {
+        id: 'cat-religious',
+        name: 'الكتب الدينية',
+        icon: 'book-open',
+        subcategories: ['القرآن الكريم وعلومه', 'التفسير', 'الحديث الشريف', 'العقيدة', 'الفقه', 'السيرة النبوية', 'الأذكار والرقائق', 'كتب العلماء']
+      },
+      {
+        id: 'cat-novels',
+        name: 'الروايات والأدب',
+        icon: 'library',
+        subcategories: ['الروايات العربية', 'الروايات العالمية', 'الروايات المترجمة', 'الروايات التاريخية', 'الروايات البوليسية', 'الروايات الرومانسية', 'الشعر والأدب', 'القصص']
+      },
+      {
+        id: 'cat-misc',
+        name: 'الكتب المتنوعة',
+        icon: 'layers',
+        subcategories: ['التاريخ', 'الفلسفة', 'العلوم', 'الثقافة العامة', 'التنمية البشرية', 'كتب أخرى']
+      }
+    ];
+
+    const SECONDARY_STREAMS = ['علوم تجريبية', 'رياضيات', 'تقني رياضي', 'تسيير واقتصاد', 'آداب وفلسفة', 'لغات أجنبية'];
+    const STUDY_STAGES = ['التحضيري', 'الابتدائي', 'المتوسط', 'الثانوي', 'الجامعي'];
+
+    const state = {
+      mode: 'visitor', // 'visitor' | 'admin'
+      visitorPage: 'home', // home | categories | books | favorites | about
+      adminPage: 'dashboard', // dashboard | books | add-book | categories | inventory | import | export | settings
+      isAdminAuth: false,
+      mobileMenuOpen: false,
+      adminSidebarOpen: false,
+      showFilters: false,
+      editingBookId: null,
+      selectedBookIds: [],
+      adminSearch: '',
+      themeMode: 'dark',
+      books: [],
+      categories: DEFAULT_CATEGORIES.map(c => ({ ...c, subcategories: [...c.subcategories] })),
+      favorites: [],
+      settings: {
+        libName: 'مكتبة طيبة',
+        tagline: 'فهرس إلكتروني شامل ومنظم للكتب المدرسية والدينية والأدبية والثقافية',
+        logoUrl: '',
+        adminPassword: 'admin123'
+      },
+      filters: {
+        query: '',
+        category: '',
+        subcategory: '',
+        stage: '',
+        stream: '',
+        subject: '',
+        publisher: '',
+        status: '',
+        sort: 'newest'
+      }
+    };
+
+    // تحميل المفضلة والمظهر والبيانات المحلية فورًا (وتقوم Firestore بتحديثها تلقائيًا عند توفرها)
+    try {
+      const savedTheme = window.localStorage.getItem('tayba_theme');
+      if (['dark', 'light', 'system'].includes(savedTheme)) state.themeMode = savedTheme;
+      const savedFavs = window.localStorage.getItem('tayba_favorites');
+      if (savedFavs) {
+        const parsedFavs = JSON.parse(savedFavs);
+        if (Array.isArray(parsedFavs)) state.favorites = parsedFavs;
+      }
+      const localBooks = window.localStorage.getItem('tayba_books');
+      if (localBooks) {
+        const parsedBooks = JSON.parse(localBooks);
+        if (Array.isArray(parsedBooks)) state.books = parsedBooks;
+      }
+      const localCats = window.localStorage.getItem('tayba_categories');
+      if (localCats) {
+        const parsedCats = JSON.parse(localCats);
+        if (Array.isArray(parsedCats) && parsedCats.length > 0) state.categories = parsedCats;
+      }
+      const localSettings = window.localStorage.getItem('tayba_settings');
+      if (localSettings) {
+        const parsedSettings = JSON.parse(localSettings);
+        if (parsedSettings && typeof parsedSettings === 'object') {
+          state.settings = { ...state.settings, ...parsedSettings };
+        }
+      }
+    } catch (e) {
+      console.warn('LocalStorage load warning:', e);
+    }
+
+    function persistLocalState() {
+      try {
+        window.localStorage.setItem('tayba_books', JSON.stringify(state.books));
+        window.localStorage.setItem('tayba_categories', JSON.stringify(state.categories));
+        window.localStorage.setItem('tayba_settings', JSON.stringify(state.settings));
+        return true;
+      } catch (e) {
+        console.warn('LocalStorage save warning:', e);
+        toast('تعذر الحفظ المحلي: قد تكون مساحة التخزين ممتلئة', 'warning');
+        return false;
+      }
+    }
+
+    function escapeHtml(s) {
+      return String(s ?? '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function refreshIcons() {
+      if (window.lucide && typeof window.lucide.createIcons === 'function') {
+        window.lucide.createIcons();
+      }
+    }
+
+    function getActiveFavoritesCount() {
+      return state.books.filter(b => state.favorites.includes(b.id)).length;
+    }
+
+    function getAvailability(book) {
+      if (book.manualComingSoon || book.status === 'coming') {
+        return { key: 'coming', label: 'سيضاف قريبًا', icon: 'clock', cls: 'bg-blue-500/15 text-blue-400 border-blue-500/30' };
+      }
+      const q = Number(book.quantity || 0);
+      if (q >= 4) return { key: 'available', label: 'متوفر', icon: 'check-circle-2', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' };
+      if (q >= 1 && q <= 3) return { key: 'limited', label: 'كمية محدودة', icon: 'alert-circle', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' };
+      return { key: 'unavailable', label: 'غير متوفر', icon: 'x-circle', cls: 'bg-red-500/15 text-red-400 border-red-500/30' };
+    }
+
+    function toast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const el = document.createElement('div');
+      const iconName = type === 'error' ? 'x-circle' : type === 'warning' ? 'alert-triangle' : 'check-circle-2';
+      const styleCls = type === 'error' ? 'bg-red-600 text-white' : type === 'warning' ? 'bg-amber-500 text-black' : 'theme-bg-accent';
+      el.className = `px-4 py-2.5 rounded-xl shadow-2xl text-xs sm:text-sm font-bold flex items-center gap-2 pointer-events-auto fade-in ${styleCls}`;
+      el.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(msg)}</span>`;
+      container.appendChild(el);
+      refreshIcons();
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.25s ease'; setTimeout(() => el.remove(), 250); }, 2800);
+    }
+
+    // تحميل Firebase ديناميكيًا فقط عند توفر الإعدادات حتى لا يتوقف التطبيق دون إنترنت أو خارج بيئة الاستضافة
+    async function initFirestore() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) return;
+      try {
+        const [appMod, authMod, fsMod] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+        const configObj = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const fbApp = appMod.initializeApp(configObj);
+        db = fsMod.getFirestore(fbApp);
+        auth = authMod.getAuth(fbApp);
+        fbApi = fsMod;
+        firebaseEnabled = true;
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await authMod.signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await authMod.signInAnonymously(auth);
+        }
+        currentUser = auth.currentUser;
+        if (!currentUser) return;
+
+        const booksRef = fbApi.collection(db, 'artifacts', appId, 'public', 'data', 'books');
+        fbApi.onSnapshot(booksRef, (snap) => {
+          state.books = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          persistLocalState();
+          app.render();
+        }, (e) => console.error('Books sync error:', e));
+
+        const catsRef = fbApi.collection(db, 'artifacts', appId, 'public', 'data', 'categories');
+        fbApi.onSnapshot(catsRef, (snap) => {
+          if (snap.empty) {
+            DEFAULT_CATEGORIES.forEach(c => fbApi.setDoc(fbApi.doc(catsRef, c.id), c));
+          } else {
+            state.categories = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            persistLocalState();
+            app.render();
+          }
+        }, (e) => console.error('Categories sync error:', e));
+
+        const settingsRef = fbApi.collection(db, 'artifacts', appId, 'public', 'data', 'settings');
+        fbApi.onSnapshot(settingsRef, (snap) => {
+          snap.docs.forEach(d => {
+            if (d.id === 'main') {
+              state.settings = { ...state.settings, ...d.data() };
+              document.title = `${state.settings.libName} | الفهرس الإلكتروني الرسمي`;
+              persistLocalState();
+              app.render();
+            }
+          });
+        }, (e) => console.error('Settings sync error:', e));
+      } catch (e) {
+        firebaseEnabled = false;
+        console.warn('Firestore init fallback to localStorage:', e);
+      }
+    }
+
+    async function dbSaveBook(book) {
+      persistLocalState();
+      if (firebaseEnabled && currentUser && fbApi) {
+        try {
+          await fbApi.setDoc(fbApi.doc(db, 'artifacts', appId, 'public', 'data', 'books', book.id), book);
+        } catch (e) {
+          console.error('Save book sync error:', e);
+          toast('تم الحفظ محليًا لكن تعذرت المزامنة مع السحابة', 'warning');
+        }
+      }
+    }
+    async function dbDeleteBook(id) {
+      persistLocalState();
+      if (firebaseEnabled && currentUser && fbApi) {
+        try {
+          await fbApi.deleteDoc(fbApi.doc(db, 'artifacts', appId, 'public', 'data', 'books', id));
+        } catch (e) {
+          console.error('Delete book sync error:', e);
+          toast('تعذر حذف الكتاب من السحابة', 'warning');
+        }
+      }
+    }
+    async function dbSaveCategory(cat) {
+      persistLocalState();
+      if (firebaseEnabled && currentUser && fbApi) {
+        try {
+          await fbApi.setDoc(fbApi.doc(db, 'artifacts', appId, 'public', 'data', 'categories', cat.id), cat);
+        } catch (e) {
+          console.error('Save category sync error:', e);
+          toast('تعذرت مزامنة التصنيف مع السحابة', 'warning');
+        }
+      }
+    }
+    async function dbDeleteCategory(id) {
+      persistLocalState();
+      if (firebaseEnabled && currentUser && fbApi) {
+        try {
+          await fbApi.deleteDoc(fbApi.doc(db, 'artifacts', appId, 'public', 'data', 'categories', id));
+        } catch (e) {
+          console.error('Delete category sync error:', e);
+          toast('تعذر حذف التصنيف من السحابة', 'warning');
+        }
+      }
+    }
+    async function dbSaveSettings() {
+      persistLocalState();
+      if (firebaseEnabled && currentUser && fbApi) {
+        try {
+          await fbApi.setDoc(fbApi.doc(db, 'artifacts', appId, 'public', 'data', 'settings', 'main'), state.settings);
+        } catch (e) {
+          console.error('Save settings sync error:', e);
+          toast('تعذرت مزامنة الإعدادات مع السحابة', 'warning');
+        }
+      }
+    }
+
+    function renderLogo(sizeCls = 'w-10 h-10') {
+      const inner = state.settings.logoUrl
+        ? `<img src="${escapeHtml(state.settings.logoUrl)}" alt="${escapeHtml(state.settings.libName)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='block';" /><div class="hidden w-full h-full">${DEFAULT_LOGO_SVG}</div>`
+        : DEFAULT_LOGO_SVG;
+      return `<div class="${sizeCls} rounded-full overflow-hidden border-2 border-[var(--accent)] bg-[#E5C98B] shrink-0">${inner}</div>`;
+    }
+
+    function renderCoverFallback(title, isLarge = false) {
+      const iconCls = isLarge ? 'w-12 h-12 mb-3' : 'w-9 h-9 mb-2';
+      const textCls = isLarge ? 'text-base' : 'text-xs sm:text-sm leading-relaxed line-clamp-3';
+      return `<div class="w-full h-full flex flex-col items-center justify-center p-${isLarge ? '6' : '4'} text-center bg-gradient-to-br from-[#1A1610] to-[#0D0C0A]">
+        <i data-lucide="book-open" class="${iconCls} theme-accent opacity-60"></i>
+        <span class="font-display font-bold ${textCls} text-[#F7F2E8]">${escapeHtml(title)}</span>
+      </div>`;
+    }
+
+    function renderSubcategoryOptions(catName) {
+      const cat = state.categories.find(c => c.name === catName);
+      if (!cat || !Array.isArray(cat.subcategories)) return '';
+      return cat.subcategories.map(sub => `<option value="${escapeHtml(sub)}"></option>`).join('');
+    }
+
+    window.app = {
+      filters: state.filters,
+
+      init() {
+        document.title = `${state.settings.libName} | الفهرس الإلكتروني الرسمي`;
+        this.applyTheme(state.themeMode);
+        if (window.matchMedia) {
+          window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+            if (state.themeMode === 'system') this.applyTheme('system');
+          });
+        }
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            ['confirm-modal', 'admin-login-modal', 'book-modal'].forEach(id => this.closeModal(id));
+          }
+        });
+        this.render();
+        initFirestore();
+      },
+
+      setTheme(mode) {
+        state.themeMode = mode;
+        try { window.localStorage.setItem('tayba_theme', mode); } catch (e) {}
+        this.applyTheme(mode);
+        this.render();
+      },
+
+      cycleTheme() {
+        const order = ['dark', 'light', 'system'];
+        const next = order[(order.indexOf(state.themeMode) + 1) % order.length];
+        this.setTheme(next);
+        const labels = { dark: 'الوضع الداكن (AMOLED)', light: 'الوضع الفاتح', system: 'تلقائي حسب الجهاز' };
+        toast(`تم التفعيل: ${labels[next]}`);
+      },
+
+      applyTheme(mode) {
+        const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const isDark = mode === 'dark' || (mode === 'system' && prefersDark);
+        document.documentElement.classList.toggle('dark', isDark);
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute('content', isDark ? '#000000' : '#FFFFFF');
+      },
+
+      getThemeIcon() {
+        if (state.themeMode === 'system') return 'monitor';
+        return state.themeMode === 'light' ? 'sun' : 'moon';
+      },
+
+      getThemeLabel() {
+        if (state.themeMode === 'system') return 'تلقائي';
+        return state.themeMode === 'light' ? 'فاتح' : 'داكن';
+      },
+
+      clearFilterFields() {
+        state.filters.query = '';
+        state.filters.category = '';
+        state.filters.subcategory = '';
+        state.filters.stage = '';
+        state.filters.stream = '';
+        state.filters.subject = '';
+        state.filters.publisher = '';
+        state.filters.status = '';
+        state.filters.sort = 'newest';
+      },
+
+      openCategory(category) {
+        this.clearFilterFields();
+        state.filters.category = category || '';
+        this.goVisitor('books');
+      },
+
+      openSubcategory(category, subcategory) {
+        this.clearFilterFields();
+        state.filters.category = category || '';
+        state.filters.subcategory = subcategory || '';
+        this.goVisitor('books');
+      },
+
+      openSecondaryStream(stream) {
+        this.clearFilterFields();
+        state.filters.category = 'الكتب المدرسية';
+        state.filters.stage = 'الثانوي';
+        state.filters.stream = stream || '';
+        this.goVisitor('books');
+      },
+
+      openSortedBooks(sort) {
+        this.clearFilterFields();
+        state.filters.sort = sort || 'newest';
+        this.goVisitor('books');
+      },
+
+      goVisitor(page) {
+        state.mode = 'visitor';
+        state.visitorPage = page;
+        state.mobileMenuOpen = false;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.render();
+      },
+
+      openAdminLogin() {
+        if (state.isAdminAuth) {
+          state.mode = 'admin';
+          this.render();
+        } else {
+          document.getElementById('admin-login-modal').classList.remove('hidden');
+          const inp = document.getElementById('admin-password-input');
+          inp.value = '';
+          setTimeout(() => inp.focus(), 50);
+          refreshIcons();
+        }
+      },
+
+      handleAdminLogin(e) {
+        e.preventDefault();
+        const pass = document.getElementById('admin-password-input').value;
+        if (pass === state.settings.adminPassword) {
+          state.isAdminAuth = true;
+          state.mode = 'admin';
+          state.adminPage = 'dashboard';
+          this.closeModal('admin-login-modal');
+          toast('مرحبًا بك في لوحة الإدارة');
+          this.render();
+        } else {
+          toast('كلمة المرور غير صحيحة', 'error');
+        }
+      },
+
+      goAdmin(page) {
+        state.mode = 'admin';
+        state.adminPage = page;
+        state.adminSidebarOpen = false;
+        if (page !== 'add-book') state.editingBookId = null;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        this.render();
+      },
+
+      toggleMobileMenu() {
+        state.mobileMenuOpen = !state.mobileMenuOpen;
+        this.render();
+      },
+
+      toggleAdminSidebar(open) {
+        state.adminSidebarOpen = typeof open === 'boolean' ? open : !state.adminSidebarOpen;
+        this.render();
+      },
+
+      logoutAdmin() {
+        state.isAdminAuth = false;
+        state.mode = 'visitor';
+        state.visitorPage = 'home';
+        toast('تم تسجيل الخروج من لوحة الإدارة');
+        this.render();
+      },
+
+      closeModal(id) {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      },
+
+      confirmAction(title, message, onConfirm) {
+        document.getElementById('confirm-title').textContent = title;
+        document.getElementById('confirm-message').textContent = message;
+        document.getElementById('confirm-yes-btn').onclick = () => {
+          this.closeModal('confirm-modal');
+          onConfirm();
+        };
+        document.getElementById('confirm-modal').classList.remove('hidden');
+        refreshIcons();
+      },
+
+      toggleFavorite(bookId, e) {
+        if (e) e.stopPropagation();
+        const idx = state.favorites.indexOf(bookId);
+        if (idx === -1) {
+          state.favorites.push(bookId);
+          toast('تمت إضافة الكتاب إلى المفضلة');
+        } else {
+          state.favorites.splice(idx, 1);
+          toast('تمت إزالة الكتاب من المفضلة');
+        }
+        try { window.localStorage.setItem('tayba_favorites', JSON.stringify(state.favorites)); } catch (err) {}
+        this.render();
+      },
+
+      // بطاقة الكتاب الموحدة للزوار
+      renderBookCard(book) {
+        const avail = getAvailability(book);
+        const isFav = state.favorites.includes(book.id);
+        const safeId = escapeHtml(book.id);
+        const coverHtml = book.cover
+          ? `<img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" class="w-full h-full object-cover" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+             <div class="hidden w-full h-full flex-col items-center justify-center p-4 text-center bg-gradient-to-br from-[#1A1610] to-[#0D0C0A]">
+               <i data-lucide="book-open" class="w-9 h-9 theme-accent opacity-60 mb-2"></i>
+               <span class="font-display font-bold text-xs text-[#F7F2E8] line-clamp-3">${escapeHtml(book.title)}</span>
+             </div>`
+          : renderCoverFallback(book.title, false);
+
+        return `
+          <div class="theme-card rounded-2xl overflow-hidden flex flex-col shadow-sm hover:border-[var(--accent)] transition-all duration-200 group">
+            <div data-id="${safeId}" onclick="app.openBookDetails(this.dataset.id)" class="relative book-cover-ratio w-full overflow-hidden cursor-pointer bg-[#0D0C0A]">
+              ${coverHtml}
+              <button data-id="${safeId}" onclick="app.toggleFavorite(this.dataset.id, event)" title="${isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}" class="absolute top-2.5 left-2.5 w-8 h-8 rounded-full bg-black/65 backdrop-blur-md flex items-center justify-center hover:scale-110 transition-transform">
+                <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-red-500 text-red-500' : 'text-white'}"></i>
+              </button>
+              <span class="absolute bottom-2.5 right-2.5 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[10px] font-bold border backdrop-blur-md ${avail.cls}">
+                <i data-lucide="${avail.icon}" class="w-3 h-3"></i> ${avail.label}
+              </span>
+            </div>
+            <div class="p-3.5 flex-1 flex flex-col">
+              <h3 class="font-display font-bold text-sm leading-snug line-clamp-2 mb-1">${escapeHtml(book.title)}</h3>
+              <p class="text-xs theme-text-muted flex items-center gap-1 line-clamp-1 mb-1">
+                <i data-lucide="user" class="w-3 h-3 shrink-0 theme-accent"></i>
+                <span>${escapeHtml(book.author)}</span>
+              </p>
+              ${book.publisher ? `
+                <p class="text-[11px] theme-text-muted flex items-center gap-1 line-clamp-1 mb-3">
+                  <i data-lucide="building-2" class="w-3 h-3 shrink-0 opacity-70"></i>
+                  <span>${escapeHtml(book.publisher)}</span>
+                </p>
+              ` : '<div class="mb-3"></div>'}
+              <button data-id="${safeId}" onclick="app.openBookDetails(this.dataset.id)" class="mt-auto w-full py-2 rounded-xl text-xs font-bold theme-elevated hover:border-[var(--accent)] hover:text-[var(--accent)] transition-all flex items-center justify-center gap-1.5">
+                <i data-lucide="eye" class="w-3.5 h-3.5"></i> عرض التفاصيل
+              </button>
+            </div>
+          </div>
+        `;
+      },
+
+      async openBookDetails(bookId, countView = true) {
+        const book = state.books.find(b => b.id === bookId);
+        if (!book) return;
+        if (countView) {
+          book.views = (book.views || 0) + 1;
+          await dbSaveBook(book);
+        }
+
+        const avail = getAvailability(book);
+        const isFav = state.favorites.includes(book.id);
+        const safeId = escapeHtml(book.id);
+        const similar = state.books.filter(b => b.id !== book.id && b.category === book.category).slice(0, 4);
+
+        const coverHtml = book.cover
+          ? `<img src="${escapeHtml(book.cover)}" alt="${escapeHtml(book.title)}" class="w-full h-full object-cover rounded-2xl" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+             <div class="hidden w-full h-full rounded-2xl flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#1A1610] to-[#0D0C0A] border theme-border">
+               <i data-lucide="book-open" class="w-12 h-12 theme-accent opacity-60 mb-3"></i>
+               <span class="font-display font-bold text-base text-[#F7F2E8]">${escapeHtml(book.title)}</span>
+             </div>`
+          : `<div class="w-full h-full rounded-2xl flex flex-col items-center justify-center p-6 text-center bg-gradient-to-br from-[#1A1610] to-[#0D0C0A] border theme-border">
+               <i data-lucide="book-open" class="w-12 h-12 theme-accent opacity-60 mb-3"></i>
+               <span class="font-display font-bold text-base text-[#F7F2E8]">${escapeHtml(book.title)}</span>
+             </div>`;
+
+        document.getElementById('book-modal-content').innerHTML = `
+          <div class="p-5 sm:p-8">
+            <button onclick="app.closeModal('book-modal')" title="إغلاق" class="absolute top-4 left-4 p-2 rounded-xl theme-elevated hover:border-[var(--accent)] z-10">
+              <i data-lucide="x" class="w-5 h-5"></i>
+            </button>
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-6 sm:gap-8">
+              <div class="md:col-span-4 space-y-3">
+                <div class="book-cover-ratio w-full max-w-[230px] mx-auto shadow-2xl rounded-2xl overflow-hidden">${coverHtml}</div>
+                <button data-id="${safeId}" onclick="app.toggleFavorite(this.dataset.id); app.openBookDetails(this.dataset.id, false)" class="w-full py-2.5 rounded-xl font-bold text-sm flex items-center justify-center gap-2 ${isFav ? 'bg-red-500/15 text-red-400 border border-red-500/30' : 'theme-bg-accent'}">
+                  <i data-lucide="heart" class="w-4 h-4 ${isFav ? 'fill-current' : ''}"></i>
+                  ${isFav ? 'إزالة من المفضلة' : 'إضافة إلى المفضلة'}
+                </button>
+                <button data-id="${safeId}" onclick="app.shareBookById(this.dataset.id)" class="w-full py-2.5 rounded-xl font-medium text-sm theme-elevated hover:border-[var(--accent)] flex items-center justify-center gap-2">
+                  <i data-lucide="share-2" class="w-4 h-4 theme-accent"></i> مشاركة الكتاب
+                </button>
+              </div>
+              <div class="md:col-span-8 space-y-4">
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold border ${avail.cls}">
+                    <i data-lucide="${avail.icon}" class="w-3.5 h-3.5"></i> ${avail.label}${avail.key !== 'coming' ? ` (${Number(book.quantity || 0)} نسخة)` : ''}
+                  </span>
+                  <span class="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs theme-elevated theme-accent">
+                    <i data-lucide="folder" class="w-3 h-3"></i> ${escapeHtml(book.category)}
+                  </span>
+                  ${book.subcategory ? `<span class="px-3 py-1 rounded-full text-xs theme-elevated">${escapeHtml(book.subcategory)}</span>` : ''}
+                </div>
+                <h2 class="font-display font-extrabold text-2xl sm:text-3xl leading-tight">${escapeHtml(book.title)}</h2>
+                <p class="text-sm sm:text-base theme-text-muted flex items-center gap-2">
+                  <i data-lucide="user" class="w-4 h-4 theme-accent"></i>
+                  <span>المؤلف: <strong class="text-[var(--text-main)]">${escapeHtml(book.author)}</strong></span>
+                </p>
+
+                <div class="p-4 rounded-2xl theme-elevated grid grid-cols-2 sm:grid-cols-3 gap-3 text-xs">
+                  <div class="flex items-start gap-2"><i data-lucide="building-2" class="w-3.5 h-3.5 theme-accent mt-0.5 shrink-0"></i><div><span class="theme-text-muted block">دار النشر</span><span class="font-bold">${escapeHtml(book.publisher || 'غير محدد')}</span></div></div>
+                  <div class="flex items-start gap-2"><i data-lucide="calendar" class="w-3.5 h-3.5 theme-accent mt-0.5 shrink-0"></i><div><span class="theme-text-muted block">الطبعة / السنة</span><span class="font-bold">${escapeHtml(book.edition || '-')} / ${escapeHtml(book.year || '-')}</span></div></div>
+                  <div class="flex items-start gap-2"><i data-lucide="hash" class="w-3.5 h-3.5 theme-accent mt-0.5 shrink-0"></i><div><span class="theme-text-muted block">رقم ISBN</span><span class="font-bold font-mono">${escapeHtml(book.isbn || '-')}</span></div></div>
+                  ${book.price ? `<div class="flex items-start gap-2"><i data-lucide="banknote" class="w-3.5 h-3.5 theme-accent mt-0.5 shrink-0"></i><div><span class="theme-text-muted block">السعر</span><span class="font-bold">${escapeHtml(book.price)} د.ج</span></div></div>` : ''}
+                  <div class="flex items-start gap-2"><i data-lucide="clock" class="w-3.5 h-3.5 theme-accent mt-0.5 shrink-0"></i><div><span class="theme-text-muted block">آخر تحديث</span><span class="font-bold">${book.updatedAt ? new Date(book.updatedAt).toLocaleDateString('ar-DZ') : '-'}</span></div></div>
+                  ${book.stage ? `<div class="flex items-start gap-2"><i data-lucide="graduation-cap" class="w-3.5 h-3.5 theme-accent mt-0.5 shrink-0"></i><div><span class="theme-text-muted block">الطور الدراسي</span><span class="font-bold">${escapeHtml(book.stage)}</span></div></div>` : ''}
+                  ${book.stream ? `<div class="flex items-start gap-2"><i data-lucide="git-branch" class="w-3.5 h-3.5 theme-accent mt-0.5 shrink-0"></i><div><span class="theme-text-muted block">الشعبة</span><span class="font-bold">${escapeHtml(book.stream)}</span></div></div>` : ''}
+                  ${book.academicYear ? `<div class="flex items-start gap-2"><i data-lucide="calendar-days" class="w-3.5 h-3.5 theme-accent mt-0.5 shrink-0"></i><div><span class="theme-text-muted block">السنة الدراسية</span><span class="font-bold">${escapeHtml(book.academicYear)}</span></div></div>` : ''}
+                  ${book.subject ? `<div class="flex items-start gap-2"><i data-lucide="book" class="w-3.5 h-3.5 theme-accent mt-0.5 shrink-0"></i><div><span class="theme-text-muted block">المادة الدراسية</span><span class="font-bold">${escapeHtml(book.subject)}</span></div></div>` : ''}
+                </div>
+
+                <div>
+                  <h4 class="font-display font-bold text-sm mb-1.5 theme-accent flex items-center gap-1.5">
+                    <i data-lucide="file-text" class="w-4 h-4"></i> وصف الكتاب ومحتوياته
+                  </h4>
+                  <p class="text-sm leading-relaxed theme-text-muted">${escapeHtml(book.description || 'لا يوجد وصف إضافي لهذا الكتاب.')}</p>
+                </div>
+              </div>
+            </div>
+            ${similar.length > 0 ? `
+              <div class="mt-8 pt-6 border-t theme-border">
+                <h4 class="font-display font-bold text-base mb-4 theme-accent flex items-center gap-2">
+                  <i data-lucide="library" class="w-4 h-4"></i> كتب مشابهة
+                </h4>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+                  ${similar.map(s => `
+                    <button data-id="${escapeHtml(s.id)}" onclick="app.openBookDetails(this.dataset.id)" class="p-3 rounded-xl theme-elevated text-right hover:border-[var(--accent)] transition-all">
+                      <p class="font-bold text-xs line-clamp-1 mb-1">${escapeHtml(s.title)}</p>
+                      <p class="text-[11px] theme-text-muted line-clamp-1">${escapeHtml(s.author)}</p>
+                    </button>
+                  `).join('')}
+                </div>
+              </div>
+            ` : ''}
+          </div>
+        `;
+        document.getElementById('book-modal').classList.remove('hidden');
+        refreshIcons();
+      },
+
+      shareBookById(bookId) {
+        const book = state.books.find(b => b.id === bookId);
+        if (!book) return;
+        const text = `${book.title} - ${state.settings.libName} (${window.location.href})`;
+        const fallbackCopy = () => {
+          try {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            toast('تم نسخ رابط الكتاب للمشاركة');
+          } catch (err) {
+            toast('تعذر النسخ التلقائي', 'error');
+          }
+        };
+        if (navigator.clipboard && window.isSecureContext && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text)
+            .then(() => toast('تم نسخ رابط الكتاب للمشاركة'))
+            .catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      },
+
+      getFilteredBooks() {
+        const f = state.filters;
+        const list = state.books.filter(b => {
+          if (f.query) {
+            const q = f.query.toLowerCase();
+            const hay = [b.title, b.author, b.publisher, b.category, b.subcategory, b.stage, b.stream, b.subject, b.academicYear, b.keywords, b.isbn].join(' ').toLowerCase();
+            if (!hay.includes(q)) return false;
+          }
+          if (f.category && b.category !== f.category) return false;
+          if (f.subcategory && !(b.subcategory || '').toLowerCase().includes(f.subcategory.toLowerCase())) return false;
+          if (f.stage && b.stage !== f.stage) return false;
+          if (f.stream && b.stream !== f.stream) return false;
+          if (f.subject && !(b.subject || '').toLowerCase().includes(f.subject.toLowerCase())) return false;
+          if (f.publisher && !(b.publisher || '').toLowerCase().includes(f.publisher.toLowerCase())) return false;
+          if (f.status && getAvailability(b).key !== f.status) return false;
+          return true;
+        });
+        if (f.sort === 'title') list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'ar'));
+        else if (f.sort === 'views') list.sort((a, b) => (b.views || 0) - (a.views || 0));
+        else list.sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0));
+        return list;
+      },
+
+      resetFilters() {
+        this.clearFilterFields();
+        this.render();
+      },
+
+      renderVisitorBooksResultsHtml(list) {
+        if (list.length > 0) {
+          return `<div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+            ${list.map(b => this.renderBookCard(b)).join('')}
+          </div>`;
+        }
+        return `<div class="theme-card rounded-3xl p-12 text-center space-y-3">
+          <i data-lucide="search-x" class="w-12 h-12 theme-accent mx-auto opacity-60"></i>
+          <h3 class="font-display font-bold text-lg">لا توجد نتائج مطابقة</h3>
+          <p class="text-sm theme-text-muted">جرب تعديل كلمات البحث أو مسح الفلاتر.</p>
+          <button onclick="app.resetFilters()" class="px-5 py-2.5 rounded-xl font-bold text-sm theme-bg-accent">إظهار جميع الكتب</button>
+        </div>`;
+      },
+
+      updateVisitorBooksResults() {
+        const list = this.getFilteredBooks();
+        const countEl = document.getElementById('visitor-books-count');
+        const gridEl = document.getElementById('visitor-books-results');
+        if (countEl) countEl.textContent = `تم العثور على ${list.length} كتاب`;
+        if (gridEl) {
+          gridEl.innerHTML = this.renderVisitorBooksResultsHtml(list);
+          refreshIcons();
+        }
+      },
+
+      getAdminFilteredBooks() {
+        const q = state.adminSearch.trim().toLowerCase();
+        return state.books.filter(b => !q || [b.title, b.author, b.category, b.isbn].join(' ').toLowerCase().includes(q));
+      },
+
+      renderAdminBooksTableRows(list) {
+        if (list.length === 0) {
+          return `<tr><td colspan="8" class="p-8 text-center theme-text-muted">لا توجد كتب لعرضها.</td></tr>`;
+        }
+        return list.map(b => {
+          const a = getAvailability(b);
+          const checked = state.selectedBookIds.includes(b.id);
+          const safeId = escapeHtml(b.id);
+          return `
+            <tr class="hover:bg-[var(--accent-soft)]">
+              <td class="p-3"><input type="checkbox" ${checked ? 'checked' : ''} data-id="${safeId}" onchange="app.toggleSelectBook(this.dataset.id)" class="accent-[var(--accent)]" /></td>
+              <td class="p-3 font-bold">${escapeHtml(b.title)}</td>
+              <td class="p-3 theme-text-muted">${escapeHtml(b.author)}</td>
+              <td class="p-3">${escapeHtml(b.category)}</td>
+              <td class="p-3 font-bold">${Number(b.quantity || 0)}</td>
+              <td class="p-3"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold ${a.cls}">${a.label}</span></td>
+              <td class="p-3 theme-text-muted">${b.createdAt ? new Date(b.createdAt).toLocaleDateString('ar-DZ') : '-'}</td>
+              <td class="p-3">
+                <div class="flex items-center gap-1">
+                  <button data-id="${safeId}" onclick="app.openBookDetails(this.dataset.id, false)" title="معاينة" class="p-1.5 rounded-lg theme-elevated hover:border-[var(--accent)]"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
+                  <button data-id="${safeId}" onclick="app.editBook(this.dataset.id)" title="تعديل" class="p-1.5 rounded-lg theme-elevated hover:border-[var(--accent)]"><i data-lucide="pencil" class="w-3.5 h-3.5 theme-accent"></i></button>
+                  <button data-id="${safeId}" onclick="app.deleteBook(this.dataset.id)" title="حذف" class="p-1.5 rounded-lg theme-elevated hover:border-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5 text-red-400"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      },
+
+      updateAdminBooksTable() {
+        const list = this.getAdminFilteredBooks();
+        const tbody = document.getElementById('admin-books-tbody');
+        const selectAll = document.getElementById('admin-select-all');
+        if (tbody) {
+          tbody.innerHTML = this.renderAdminBooksTableRows(list);
+          refreshIcons();
+        }
+        if (selectAll) {
+          selectAll.checked = list.length > 0 && list.every(b => state.selectedBookIds.includes(b.id));
+        }
+      },
+
+      render() {
+        const root = document.getElementById('app-root');
+        if (state.mode === 'admin' && state.isAdminAuth) {
+          root.innerHTML = this.renderAdminShell();
+        } else {
+          root.innerHTML = this.renderVisitorShell();
+        }
+        refreshIcons();
+      },
+
+      renderVisitorShell() {
+        const favCount = getActiveFavoritesCount();
+        const navItems = [
+          { id: 'home', label: 'الرئيسية', icon: 'home' },
+          { id: 'categories', label: 'تصنيفات الكتب', icon: 'folder-tree' },
+          { id: 'books', label: 'جميع الكتب', icon: 'library' },
+          { id: 'favorites', label: 'المفضلة', icon: 'heart', badge: favCount },
+          { id: 'about', label: 'حول المكتبة', icon: 'info' }
+        ];
+
+        return `
+          <header class="sticky top-0 z-40 border-b theme-border backdrop-blur-md" style="background-color: var(--bg-main-translucent);">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-3">
+              <button onclick="app.goVisitor('home')" class="flex items-center gap-3 text-right shrink-0">
+                ${renderLogo('w-10 h-10 sm:w-12 sm:h-12')}
+                <div>
+                  <span class="font-display font-bold text-lg sm:text-xl block leading-tight theme-accent">${escapeHtml(state.settings.libName)}</span>
+                  <span class="text-[11px] theme-text-muted hidden sm:block">الفهرس الإلكتروني الرسمي</span>
+                </div>
+              </button>
+
+              <nav class="hidden lg:flex items-center gap-1">
+                ${navItems.map(n => `
+                  <button onclick="app.goVisitor('${n.id}')" class="px-3.5 py-2 rounded-xl text-sm font-medium flex items-center gap-2 transition-all ${state.visitorPage === n.id ? 'bg-[var(--accent-soft)] theme-accent font-bold' : 'hover:bg-[var(--accent-soft)]'}">
+                    <i data-lucide="${n.icon}" class="w-4 h-4"></i>
+                    <span>${n.label}</span>
+                    ${n.badge ? `<span class="px-1.5 py-0.5 text-[10px] rounded-full theme-bg-accent font-bold">${n.badge}</span>` : ''}
+                  </button>
+                `).join('')}
+              </nav>
+
+              <div class="flex items-center gap-2">
+                <button onclick="app.cycleTheme()" title="تبديل المظهر (داكن / فاتح / تلقائي)" class="px-3 py-2 rounded-xl theme-elevated hover:border-[var(--accent)] flex items-center gap-1.5 text-xs font-bold">
+                  <i data-lucide="${this.getThemeIcon()}" class="w-4 h-4 theme-accent"></i>
+                  <span class="hidden sm:inline">${this.getThemeLabel()}</span>
+                </button>
+                <button type="button" onclick="app.toggleMobileMenu()" title="القائمة" class="lg:hidden p-2 rounded-xl theme-elevated">
+                  <i data-lucide="${state.mobileMenuOpen ? 'x' : 'menu'}" class="w-5 h-5"></i>
+                </button>
+              </div>
+            </div>
+
+            ${state.mobileMenuOpen ? `
+              <div class="lg:hidden border-t theme-border px-4 py-3 space-y-1 bg-[var(--bg-card)]">
+                ${navItems.map(n => `
+                  <button onclick="app.goVisitor('${n.id}')" class="w-full px-4 py-2.5 rounded-xl text-sm font-medium flex items-center justify-between ${state.visitorPage === n.id ? 'bg-[var(--accent-soft)] theme-accent font-bold' : 'hover:bg-[var(--accent-soft)]'}">
+                    <span class="flex items-center gap-2.5"><i data-lucide="${n.icon}" class="w-4 h-4"></i>${n.label}</span>
+                    ${n.badge ? `<span class="px-2 py-0.5 text-[10px] rounded-full theme-bg-accent font-bold">${n.badge}</span>` : ''}
+                  </button>
+                `).join('')}
+              </div>
+            ` : ''}
+          </header>
+
+          <main class="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 pb-24 lg:pb-10">
+            ${state.visitorPage === 'home' ? this.viewVisitorHome() : ''}
+            ${state.visitorPage === 'categories' ? this.viewVisitorCategories() : ''}
+            ${state.visitorPage === 'books' ? this.viewVisitorBooks() : ''}
+            ${state.visitorPage === 'favorites' ? this.viewVisitorFavorites() : ''}
+            ${state.visitorPage === 'about' ? this.viewVisitorAbout() : ''}
+          </main>
+
+          <footer class="border-t theme-border py-8 bg-[var(--bg-card)] mb-16 lg:mb-0">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-right">
+              <div class="flex items-center gap-3">
+                ${renderLogo('w-10 h-10')}
+                <div>
+                  <p class="font-display font-bold theme-accent">${escapeHtml(state.settings.libName)}</p>
+                  <p class="text-xs theme-text-muted">تم إنشاء وتطوير هذا التطبيق بواسطة Mahdi RF</p>
+                </div>
+              </div>
+              <button onclick="app.openAdminLogin()" title="دخول المسؤول" class="text-xs theme-text-muted hover:text-[var(--accent)] flex items-center gap-1.5 px-3 py-1.5 rounded-lg theme-elevated hover:border-[var(--accent)] transition-colors">
+                <i data-lucide="lock" class="w-3.5 h-3.5"></i> إدارة المكتبة
+              </button>
+            </div>
+          </footer>
+
+          <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t theme-border backdrop-blur-md grid grid-cols-4 px-2 py-1.5" style="background-color: var(--bg-card-translucent);">
+            ${navItems.slice(0, 4).map(n => `
+              <button onclick="app.goVisitor('${n.id}')" class="relative flex flex-col items-center justify-center py-1 rounded-xl gap-0.5 text-[10px] font-bold ${state.visitorPage === n.id ? 'theme-accent' : 'theme-text-muted'}">
+                <i data-lucide="${n.icon}" class="w-5 h-5"></i>
+                <span>${n.label.replace('تصنيفات الكتب', 'التصنيفات').replace('جميع الكتب', 'الكتب')}</span>
+              </button>
+            `).join('')}
+          </nav>
+        `;
+      },
+
+      viewVisitorHome() {
+        const newest = [...state.books].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 4);
+        const featured = state.books.filter(b => b.featured).slice(0, 4);
+        const popular = [...state.books].sort((a, b) => (b.views || 0) - (a.views || 0)).slice(0, 4);
+
+        return `
+          <div class="space-y-12 fade-in">
+            <section class="theme-card rounded-3xl p-6 sm:p-12 text-center space-y-5">
+              <div class="flex justify-center">${renderLogo('w-24 h-24 sm:w-28 sm:h-28 shadow-2xl')}</div>
+              <h1 class="font-display font-extrabold text-3xl sm:text-5xl theme-accent">${escapeHtml(state.settings.libName)}</h1>
+              <p class="text-sm sm:text-base theme-text-muted max-w-2xl mx-auto leading-relaxed">${escapeHtml(state.settings.tagline)}</p>
+              <div class="max-w-2xl mx-auto flex items-center gap-2 p-1.5 rounded-2xl theme-elevated shadow-md focus-within:border-[var(--accent)]">
+                <i data-lucide="search" class="w-5 h-5 theme-accent mr-3 shrink-0"></i>
+                <input type="text" placeholder="ابحث عن عنوان كتاب أو اسم مؤلف أو دار نشر..." value="${escapeHtml(state.filters.query)}"
+                  oninput="app.filters.query=this.value"
+                  onkeydown="if(event.key==='Enter'){app.goVisitor('books')}"
+                  class="w-full bg-transparent py-2.5 text-sm outline-none" />
+                <button onclick="app.goVisitor('books')" class="px-5 py-2.5 rounded-xl font-bold text-sm theme-bg-accent flex items-center gap-1.5 shrink-0">
+                  <i data-lucide="search" class="w-4 h-4"></i> بحث
+                </button>
+              </div>
+            </section>
+
+            <section>
+              <div class="flex items-center justify-between mb-5">
+                <h2 class="font-display font-bold text-xl sm:text-2xl theme-accent flex items-center gap-2">
+                  <i data-lucide="folder-tree" class="w-5 h-5"></i> التصنيفات الرئيسية
+                </h2>
+                <button onclick="app.goVisitor('categories')" class="text-xs sm:text-sm theme-text-muted hover:text-[var(--accent)] flex items-center gap-1">
+                  عرض الكل <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                ${state.categories.map(c => {
+                  const count = state.books.filter(b => b.category === c.name).length;
+                  return `
+                    <button data-category="${escapeHtml(c.name)}" onclick="app.openCategory(this.dataset.category)" class="theme-card rounded-2xl p-5 text-right hover:border-[var(--accent)] transition-all group">
+                      <div class="w-11 h-11 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center mb-3 group-hover:scale-110 transition-transform">
+                        <i data-lucide="${escapeHtml(c.icon || 'folder')}" class="w-5 h-5 theme-accent"></i>
+                      </div>
+                      <h3 class="font-display font-bold text-base mb-1">${escapeHtml(c.name)}</h3>
+                      <p class="text-xs theme-text-muted">${count} كتاب</p>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </section>
+
+            ${state.books.length === 0 ? `
+              <section class="theme-card rounded-3xl p-12 text-center space-y-3">
+                <i data-lucide="library" class="w-12 h-12 theme-accent mx-auto opacity-60"></i>
+                <h3 class="font-display font-bold text-xl">الفهرس جاهز لإضافة الكتب</h3>
+                <p class="text-sm theme-text-muted max-w-md mx-auto">لا توجد كتب مسجلة حاليًا. يمكن لمسؤول المكتبة الدخول إلى لوحة الإدارة وإضافة العناوين المتوفرة.</p>
+              </section>
+            ` : `
+              <section>
+                <div class="flex items-center justify-between mb-5">
+                  <h2 class="font-display font-bold text-xl sm:text-2xl theme-accent flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-5 h-5"></i> الكتب المضافة حديثًا
+                  </h2>
+                  <button onclick="app.openSortedBooks('newest')" class="text-xs sm:text-sm theme-text-muted hover:text-[var(--accent)]">عرض المزيد</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                  ${newest.map(b => this.renderBookCard(b)).join('')}
+                </div>
+              </section>
+
+              ${featured.length > 0 ? `
+                <section>
+                  <h2 class="font-display font-bold text-xl sm:text-2xl theme-accent flex items-center gap-2 mb-5">
+                    <i data-lucide="star" class="w-5 h-5"></i> الكتب المميزة
+                  </h2>
+                  <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                    ${featured.map(b => this.renderBookCard(b)).join('')}
+                  </div>
+                </section>
+              ` : ''}
+
+              <section>
+                <div class="flex items-center justify-between mb-5">
+                  <h2 class="font-display font-bold text-xl sm:text-2xl theme-accent flex items-center gap-2">
+                    <i data-lucide="trending-up" class="w-5 h-5"></i> الكتب الأكثر تصفحًا
+                  </h2>
+                  <button onclick="app.openSortedBooks('views')" class="text-xs sm:text-sm theme-text-muted hover:text-[var(--accent)]">عرض المزيد</button>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                  ${popular.map(b => this.renderBookCard(b)).join('')}
+                </div>
+              </section>
+            `}
+          </div>
+        `;
+      },
+
+      viewVisitorCategories() {
+        return `
+          <div class="space-y-6 fade-in">
+            <h1 class="font-display font-bold text-2xl sm:text-3xl theme-accent flex items-center gap-2.5">
+              <i data-lucide="folder-tree" class="w-7 h-7"></i> تصنيفات الكتب
+            </h1>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+              ${state.categories.map(cat => {
+                const count = state.books.filter(b => b.category === cat.name).length;
+                const safeCat = escapeHtml(cat.name);
+                return `
+                  <div class="theme-card rounded-3xl p-6 space-y-4">
+                    <div class="flex items-center justify-between">
+                      <div class="flex items-center gap-3">
+                        <div class="w-12 h-12 rounded-2xl bg-[var(--accent-soft)] flex items-center justify-center">
+                          <i data-lucide="${escapeHtml(cat.icon || 'folder')}" class="w-6 h-6 theme-accent"></i>
+                        </div>
+                        <div>
+                          <h2 class="font-display font-bold text-xl">${safeCat}</h2>
+                          <p class="text-xs theme-text-muted">${count} عنوان مسجل</p>
+                        </div>
+                      </div>
+                      <button data-category="${safeCat}" onclick="app.openCategory(this.dataset.category)" class="text-xs font-bold theme-accent flex items-center gap-1 hover:underline">
+                        تصفح الكل <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+                      </button>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                      ${(cat.subcategories || []).map(sub => `
+                        <button data-category="${safeCat}" data-subcategory="${escapeHtml(sub)}" onclick="app.openSubcategory(this.dataset.category, this.dataset.subcategory)" class="px-3 py-1.5 rounded-xl text-xs theme-elevated hover:border-[var(--accent)] flex items-center gap-1.5">
+                          <i data-lucide="folder" class="w-3 h-3 theme-accent"></i> ${escapeHtml(sub)}
+                        </button>
+                      `).join('')}
+                    </div>
+                    ${cat.name === 'الكتب المدرسية' ? `
+                      <div class="pt-3 border-t theme-border space-y-2">
+                        <p class="text-xs font-bold theme-text-muted flex items-center gap-1.5"><i data-lucide="git-branch" class="w-3.5 h-3.5 theme-accent"></i> شعب الطور الثانوي:</p>
+                        <div class="flex flex-wrap gap-1.5">
+                          ${SECONDARY_STREAMS.map(s => `
+                            <button data-stream="${escapeHtml(s)}" onclick="app.openSecondaryStream(this.dataset.stream)" class="px-2.5 py-1 rounded-lg text-[11px] bg-[var(--accent-soft)] theme-accent font-medium">${escapeHtml(s)}</button>
+                          `).join('')}
+                        </div>
+                      </div>
+                    ` : ''}
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      viewVisitorBooks() {
+        const list = this.getFilteredBooks();
+        const f = state.filters;
+        return `
+          <div class="space-y-6 fade-in">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h1 class="font-display font-bold text-2xl sm:text-3xl theme-accent flex items-center gap-2.5">
+                  <i data-lucide="library" class="w-7 h-7"></i> جميع الكتب
+                </h1>
+                <p id="visitor-books-count" class="text-xs sm:text-sm theme-text-muted mt-1">تم العثور على ${list.length} كتاب</p>
+              </div>
+              <div class="flex items-center gap-2">
+                <button onclick="app.toggleFilters()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold theme-elevated hover:border-[var(--accent)] flex items-center gap-1.5">
+                  <i data-lucide="sliders-horizontal" class="w-4 h-4 theme-accent"></i> تصفية النتائج
+                </button>
+                <button onclick="app.resetFilters()" class="px-3.5 py-2 rounded-xl text-xs theme-elevated hover:border-red-400 flex items-center gap-1.5">
+                  <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> مسح الفلاتر
+                </button>
+              </div>
+            </div>
+
+            <div class="theme-card rounded-2xl p-4 space-y-4">
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                <div class="relative flex-1">
+                  <i data-lucide="search" class="w-4 h-4 theme-accent absolute right-3.5 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" value="${escapeHtml(f.query)}" oninput="app.filters.query=this.value; app.updateVisitorBooksResults()" placeholder="ابحث عن عنوان كتاب أو اسم مؤلف أو دار نشر..." class="w-full pr-10 pl-4 py-2.5 rounded-xl theme-input text-sm" />
+                </div>
+                <select onchange="app.filters.sort=this.value; app.updateVisitorBooksResults()" class="px-3.5 py-2.5 rounded-xl theme-input text-sm">
+                  <option value="newest" ${f.sort === 'newest' ? 'selected' : ''}>الأحدث إضافة</option>
+                  <option value="title" ${f.sort === 'title' ? 'selected' : ''}>الاسم (أ-ي)</option>
+                  <option value="views" ${f.sort === 'views' ? 'selected' : ''}>الأكثر تصفحًا</option>
+                </select>
+              </div>
+
+              ${state.showFilters ? `
+                <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3 pt-3 border-t theme-border fade-in">
+                  <div>
+                    <label class="text-[11px] theme-text-muted flex items-center gap-1 mb-1"><i data-lucide="folder" class="w-3 h-3"></i> التصنيف الرئيسي</label>
+                    <select onchange="app.filters.category=this.value; app.filters.subcategory=''; app.render()" class="w-full px-2.5 py-2 rounded-xl theme-input text-xs">
+                      <option value="">الكل</option>
+                      ${state.categories.map(c => `<option value="${escapeHtml(c.name)}" ${f.category === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] theme-text-muted flex items-center gap-1 mb-1"><i data-lucide="folder-open" class="w-3 h-3"></i> الفرعي</label>
+                    <input type="text" value="${escapeHtml(f.subcategory)}" oninput="app.filters.subcategory=this.value; app.updateVisitorBooksResults()" placeholder="التصنيف الفرعي..." class="w-full px-2.5 py-2 rounded-xl theme-input text-xs" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] theme-text-muted flex items-center gap-1 mb-1"><i data-lucide="graduation-cap" class="w-3 h-3"></i> المستوى الدراسي</label>
+                    <select onchange="app.filters.stage=this.value; app.updateVisitorBooksResults()" class="w-full px-2.5 py-2 rounded-xl theme-input text-xs">
+                      <option value="">الكل</option>
+                      ${STUDY_STAGES.map(st => `<option value="${st}" ${f.stage === st ? 'selected' : ''}>${st}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] theme-text-muted flex items-center gap-1 mb-1"><i data-lucide="git-branch" class="w-3 h-3"></i> الشعبة</label>
+                    <select onchange="app.filters.stream=this.value; app.updateVisitorBooksResults()" class="w-full px-2.5 py-2 rounded-xl theme-input text-xs">
+                      <option value="">الكل</option>
+                      ${SECONDARY_STREAMS.map(s => `<option value="${s}" ${f.stream === s ? 'selected' : ''}>${s}</option>`).join('')}
+                    </select>
+                  </div>
+                  <div>
+                    <label class="text-[11px] theme-text-muted flex items-center gap-1 mb-1"><i data-lucide="book" class="w-3 h-3"></i> المادة</label>
+                    <input type="text" value="${escapeHtml(f.subject)}" oninput="app.filters.subject=this.value; app.updateVisitorBooksResults()" placeholder="المادة..." class="w-full px-2.5 py-2 rounded-xl theme-input text-xs" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] theme-text-muted flex items-center gap-1 mb-1"><i data-lucide="building-2" class="w-3 h-3"></i> دار النشر</label>
+                    <input type="text" value="${escapeHtml(f.publisher)}" oninput="app.filters.publisher=this.value; app.updateVisitorBooksResults()" placeholder="دار النشر..." class="w-full px-2.5 py-2 rounded-xl theme-input text-xs" />
+                  </div>
+                  <div>
+                    <label class="text-[11px] theme-text-muted flex items-center gap-1 mb-1"><i data-lucide="tag" class="w-3 h-3"></i> حالة التوفر</label>
+                    <select onchange="app.filters.status=this.value; app.updateVisitorBooksResults()" class="w-full px-2.5 py-2 rounded-xl theme-input text-xs">
+                      <option value="">الكل</option>
+                      <option value="available" ${f.status === 'available' ? 'selected' : ''}>متوفر</option>
+                      <option value="limited" ${f.status === 'limited' ? 'selected' : ''}>كمية محدودة</option>
+                      <option value="unavailable" ${f.status === 'unavailable' ? 'selected' : ''}>غير متوفر</option>
+                      <option value="coming" ${f.status === 'coming' ? 'selected' : ''}>سيضاف قريبًا</option>
+                    </select>
+                  </div>
+                </div>
+              ` : ''}
+            </div>
+
+            <div id="visitor-books-results">
+              ${this.renderVisitorBooksResultsHtml(list)}
+            </div>
+          </div>
+        `;
+      },
+
+      toggleFilters() {
+        state.showFilters = !state.showFilters;
+        this.render();
+      },
+
+      viewVisitorFavorites() {
+        const list = state.books.filter(b => state.favorites.includes(b.id));
+        return `
+          <div class="space-y-6 fade-in">
+            <h1 class="font-display font-bold text-2xl sm:text-3xl theme-accent flex items-center gap-2.5">
+              <i data-lucide="heart" class="w-7 h-7"></i> المفضلة (${list.length})
+            </h1>
+            ${list.length > 0 ? `
+              <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4">
+                ${list.map(b => this.renderBookCard(b)).join('')}
+              </div>
+            ` : `
+              <div class="theme-card rounded-3xl p-12 text-center space-y-3">
+                <i data-lucide="heart" class="w-12 h-12 theme-accent mx-auto opacity-60"></i>
+                <h3 class="font-display font-bold text-lg">قائمة المفضلة فارغة</h3>
+                <p class="text-sm theme-text-muted">اضغط على أيقونة القلب لحفظ الكتب التي تهمك هنا.</p>
+                <button onclick="app.goVisitor('books')" class="px-5 py-2.5 rounded-xl font-bold text-sm theme-bg-accent">تصفح الكتب</button>
+              </div>
+            `}
+          </div>
+        `;
+      },
+
+      viewVisitorAbout() {
+        return `
+          <div class="max-w-3xl mx-auto theme-card rounded-3xl p-6 sm:p-10 text-center space-y-5 fade-in">
+            <div class="flex justify-center">${renderLogo('w-24 h-24')}</div>
+            <h1 class="font-display font-extrabold text-3xl theme-accent">${escapeHtml(state.settings.libName)}</h1>
+            <p class="text-sm sm:text-base theme-text-muted leading-relaxed">${escapeHtml(state.settings.tagline)}</p>
+            <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 pt-2">
+              <div class="theme-elevated rounded-2xl p-4"><p class="text-2xl font-bold theme-accent">${state.books.length}</p><p class="text-xs theme-text-muted">إجمالي العناوين</p></div>
+              <div class="theme-elevated rounded-2xl p-4"><p class="text-2xl font-bold theme-accent">${state.categories.length}</p><p class="text-xs theme-text-muted">التصنيفات الرئيسية</p></div>
+              <div class="theme-elevated rounded-2xl p-4 col-span-2 sm:col-span-1"><p class="text-2xl font-bold text-emerald-400">${state.books.filter(b => getAvailability(b).key === 'available').length}</p><p class="text-xs theme-text-muted">كتب متوفرة</p></div>
+            </div>
+            <div class="p-5 rounded-2xl theme-elevated space-y-2" style="border-color: var(--accent-border-soft);">
+              <p class="font-display font-bold theme-accent flex items-center justify-center gap-2">
+                <i data-lucide="code-2" class="w-4 h-4"></i> تم إنشاء وتطوير هذا التطبيق بواسطة Mahdi RF
+              </p>
+            </div>
+          </div>
+        `;
+      },
+
+      renderAdminShell() {
+        const isEditing = state.adminPage === 'add-book' && Boolean(state.editingBookId);
+        const menu = [
+          { id: 'dashboard', label: 'لوحة المعلومات', icon: 'bar-chart-3' },
+          { id: 'books', label: 'إدارة الكتب', icon: 'library' },
+          { id: 'add-book', label: isEditing ? 'تعديل كتاب' : 'إضافة كتاب جديد', icon: isEditing ? 'pencil' : 'plus-circle' },
+          { id: 'categories', label: 'إدارة التصنيفات', icon: 'folder-tree' },
+          { id: 'inventory', label: 'إدارة المخزون والتوفر', icon: 'package' },
+          { id: 'import', label: 'استيراد الكتب', icon: 'download' },
+          { id: 'export', label: 'تصدير البيانات', icon: 'upload' },
+          { id: 'settings', label: 'الإعدادات', icon: 'settings' }
+        ];
+
+        return `
+          <div class="min-h-screen flex bg-[var(--bg-main)]">
+            <aside class="fixed lg:sticky top-0 right-0 z-50 h-screen w-64 theme-card border-l theme-border flex flex-col transition-transform duration-200 ${state.adminSidebarOpen ? 'translate-x-0' : 'translate-x-full lg:translate-x-0'}">
+              <div class="p-5 border-b theme-border flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                  ${renderLogo('w-10 h-10')}
+                  <div>
+                    <p class="font-display font-bold text-sm theme-accent">${escapeHtml(state.settings.libName)}</p>
+                    <p class="text-[10px] theme-text-muted">لوحة الإدارة</p>
+                  </div>
+                </div>
+                <button onclick="app.toggleAdminSidebar(false)" class="lg:hidden p-1.5 rounded-lg hover:bg-[var(--accent-soft)]">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+              <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+                ${menu.map(m => `
+                  <button onclick="app.goAdmin('${m.id}')" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-bold flex items-center gap-2.5 transition-all ${state.adminPage === m.id ? 'theme-bg-accent' : 'hover:bg-[var(--accent-soft)]'}">
+                    <i data-lucide="${m.icon}" class="w-4 h-4"></i>
+                    <span>${m.label}</span>
+                  </button>
+                `).join('')}
+              </nav>
+              <div class="p-3 border-t theme-border space-y-1">
+                <button onclick="app.goVisitor('home')" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-medium theme-elevated hover:border-[var(--accent)] flex items-center gap-2.5">
+                  <i data-lucide="eye" class="w-4 h-4 theme-accent"></i> معاينة واجهة الزوار
+                </button>
+                <button onclick="app.cycleTheme()" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-medium theme-elevated hover:border-[var(--accent)] flex items-center gap-2.5">
+                  <i data-lucide="${this.getThemeIcon()}" class="w-4 h-4 theme-accent"></i> المظهر: ${this.getThemeLabel()}
+                </button>
+                <button onclick="app.logoutAdmin()" class="w-full px-3.5 py-2.5 rounded-xl text-xs font-bold text-red-400 hover:bg-red-500/10 flex items-center gap-2.5">
+                  <i data-lucide="log-out" class="w-4 h-4"></i> تسجيل الخروج
+                </button>
+              </div>
+            </aside>
+
+            ${state.adminSidebarOpen ? `<div onclick="app.toggleAdminSidebar(false)" class="fixed inset-0 z-40 bg-black/60 lg:hidden"></div>` : ''}
+
+            <div class="flex-1 min-w-0 flex flex-col">
+              <header class="sticky top-0 z-30 h-16 border-b theme-border backdrop-blur-md px-4 sm:px-6 flex items-center justify-between" style="background-color: var(--bg-main-translucent);">
+                <div class="flex items-center gap-3">
+                  <button type="button" onclick="app.toggleAdminSidebar()" class="lg:hidden p-2 rounded-xl theme-elevated">
+                    <i data-lucide="menu" class="w-5 h-5"></i>
+                  </button>
+                  <h1 class="font-display font-bold text-base sm:text-lg theme-accent">${menu.find(m => m.id === state.adminPage)?.label || 'لوحة الإدارة'}</h1>
+                </div>
+                <button onclick="app.goAdmin('add-book')" class="px-3.5 py-2 rounded-xl text-xs font-bold theme-bg-accent flex items-center gap-1.5">
+                  <i data-lucide="plus" class="w-4 h-4"></i> <span class="hidden sm:inline">إضافة كتاب</span>
+                </button>
+              </header>
+
+              <main class="flex-1 p-4 sm:p-6 max-w-6xl w-full mx-auto">
+                ${state.adminPage === 'dashboard' ? this.adminDashboardView() : ''}
+                ${state.adminPage === 'books' ? this.adminBooksView() : ''}
+                ${state.adminPage === 'add-book' ? this.adminAddBookView() : ''}
+                ${state.adminPage === 'categories' ? this.adminCategoriesView() : ''}
+                ${state.adminPage === 'inventory' ? this.adminInventoryView() : ''}
+                ${state.adminPage === 'import' ? this.adminImportView() : ''}
+                ${state.adminPage === 'export' ? this.adminExportView() : ''}
+                ${state.adminPage === 'settings' ? this.adminSettingsView() : ''}
+              </main>
+            </div>
+          </div>
+        `;
+      },
+
+      adminDashboardView() {
+        const total = state.books.length;
+        const available = state.books.filter(b => getAvailability(b).key === 'available').length;
+        const unavailable = state.books.filter(b => getAvailability(b).key === 'unavailable').length;
+        const limited = state.books.filter(b => getAvailability(b).key === 'limited').length;
+        const catsCount = state.categories.length;
+        const recent = [...state.books].sort((a, b) => new Date(b.createdAt || 0) - new Date(a.createdAt || 0)).slice(0, 6);
+
+        const stats = [
+          { label: 'إجمالي الكتب', val: total, icon: 'library', cls: 'theme-accent' },
+          { label: 'الكتب المتوفرة', val: available, icon: 'check-circle-2', cls: 'text-emerald-400' },
+          { label: 'الكتب غير المتوفرة', val: unavailable, icon: 'x-circle', cls: 'text-red-400' },
+          { label: 'كمية محدودة', val: limited, icon: 'alert-circle', cls: 'text-amber-400' },
+          { label: 'عدد التصنيفات', val: catsCount, icon: 'folder-tree', cls: 'theme-accent' },
+          { label: 'المضافة حديثًا', val: recent.length, icon: 'sparkles', cls: 'text-blue-400' }
+        ];
+
+        return `
+          <div class="space-y-6 fade-in">
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+              ${stats.map(s => `
+                <div class="theme-card rounded-2xl p-5 flex items-center justify-between">
+                  <div>
+                    <p class="text-xs theme-text-muted mb-1">${s.label}</p>
+                    <p class="text-2xl sm:text-3xl font-extrabold ${s.cls}">${s.val}</p>
+                  </div>
+                  <div class="w-11 h-11 rounded-xl bg-[var(--accent-soft)] flex items-center justify-center">
+                    <i data-lucide="${s.icon}" class="w-5 h-5 ${s.cls}"></i>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="theme-card rounded-2xl overflow-hidden">
+              <div class="p-4 border-b theme-border flex items-center justify-between">
+                <h2 class="font-display font-bold text-sm sm:text-base flex items-center gap-2"><i data-lucide="clock" class="w-4 h-4 theme-accent"></i> أحدث الكتب المسجلة</h2>
+                <button onclick="app.goAdmin('books')" class="text-xs font-bold theme-accent hover:underline">عرض جميع الكتب</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs">
+                  <thead class="theme-elevated border-b theme-border">
+                    <tr><th class="p-3">الكتاب</th><th class="p-3">المؤلف</th><th class="p-3">التصنيف</th><th class="p-3">النسخ</th><th class="p-3">الحالة</th><th class="p-3">إجراءات</th></tr>
+                  </thead>
+                  <tbody class="divide-y theme-border">
+                    ${recent.length === 0 ? `<tr><td colspan="6" class="p-8 text-center theme-text-muted">لا توجد كتب مضافة بعد.</td></tr>` : recent.map(b => {
+                      const a = getAvailability(b);
+                      const safeId = escapeHtml(b.id);
+                      return `
+                        <tr class="hover:bg-[var(--accent-soft)]">
+                          <td class="p-3 font-bold">${escapeHtml(b.title)}</td>
+                          <td class="p-3 theme-text-muted">${escapeHtml(b.author)}</td>
+                          <td class="p-3">${escapeHtml(b.category)}</td>
+                          <td class="p-3 font-bold">${Number(b.quantity || 0)}</td>
+                          <td class="p-3"><span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold ${a.cls}">${a.label}</span></td>
+                          <td class="p-3">
+                            <div class="flex items-center gap-1">
+                              <button data-id="${safeId}" onclick="app.openBookDetails(this.dataset.id, false)" title="معاينة" class="p-1.5 rounded-lg theme-elevated hover:border-[var(--accent)]"><i data-lucide="eye" class="w-3.5 h-3.5"></i></button>
+                              <button data-id="${safeId}" onclick="app.editBook(this.dataset.id)" title="تعديل" class="p-1.5 rounded-lg theme-elevated hover:border-[var(--accent)]"><i data-lucide="pencil" class="w-3.5 h-3.5 theme-accent"></i></button>
+                              <button data-id="${safeId}" onclick="app.deleteBook(this.dataset.id)" title="حذف" class="p-1.5 rounded-lg theme-elevated hover:border-red-400"><i data-lucide="trash-2" class="w-3.5 h-3.5 text-red-400"></i></button>
+                            </div>
+                          </td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      adminBooksView() {
+        const list = this.getAdminFilteredBooks();
+        const allVisibleSelected = list.length > 0 && list.every(b => state.selectedBookIds.includes(b.id));
+        return `
+          <div class="space-y-4 fade-in">
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+              <div class="relative flex-1 max-w-md">
+                <i data-lucide="search" class="w-4 h-4 theme-accent absolute right-3 top-1/2 -translate-y-1/2"></i>
+                <input type="text" value="${escapeHtml(state.adminSearch)}" oninput="app.setAdminSearch(this.value)" placeholder="بحث داخل الإدارة..." class="w-full pr-9 pl-3 py-2.5 rounded-xl theme-input text-sm" />
+              </div>
+              ${state.selectedBookIds.length > 0 ? `
+                <button onclick="app.bulkDeleteBooks()" class="px-4 py-2 rounded-xl bg-red-500 text-white text-xs font-bold flex items-center gap-1.5">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i> حذف المحدد (${state.selectedBookIds.length})
+                </button>
+              ` : ''}
+            </div>
+
+            <div class="theme-card rounded-2xl overflow-hidden">
+              <div class="overflow-x-auto">
+                <table class="w-full text-right text-xs">
+                  <thead class="theme-elevated border-b theme-border">
+                    <tr>
+                      <th class="p-3 w-10"><input id="admin-select-all" type="checkbox" ${allVisibleSelected ? 'checked' : ''} onchange="app.toggleSelectAll(this.checked)" class="accent-[var(--accent)]" /></th>
+                      <th class="p-3">الكتاب</th>
+                      <th class="p-3">المؤلف</th>
+                      <th class="p-3">التصنيف</th>
+                      <th class="p-3">النسخ</th>
+                      <th class="p-3">الحالة</th>
+                      <th class="p-3">تاريخ الإضافة</th>
+                      <th class="p-3">إجراءات</th>
+                    </tr>
+                  </thead>
+                  <tbody id="admin-books-tbody" class="divide-y theme-border">
+                    ${this.renderAdminBooksTableRows(list)}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        `;
+      },
+
+      setAdminSearch(val) {
+        state.adminSearch = val;
+        this.updateAdminBooksTable();
+      },
+
+      toggleSelectBook(id) {
+        const i = state.selectedBookIds.indexOf(id);
+        if (i === -1) state.selectedBookIds.push(id);
+        else state.selectedBookIds.splice(i, 1);
+        this.render();
+      },
+
+      toggleSelectAll(checked) {
+        const visibleIds = this.getAdminFilteredBooks().map(b => b.id);
+        if (checked) {
+          const set = new Set([...state.selectedBookIds, ...visibleIds]);
+          state.selectedBookIds = Array.from(set);
+        } else {
+          state.selectedBookIds = state.selectedBookIds.filter(id => !visibleIds.includes(id));
+        }
+        this.render();
+      },
+
+      bulkDeleteBooks() {
+        this.confirmAction('حذف جماعي', `هل أنت متأكد من حذف ${state.selectedBookIds.length} كتاب؟`, async () => {
+          const ids = [...state.selectedBookIds];
+          state.books = state.books.filter(b => !ids.includes(b.id));
+          state.selectedBookIds = [];
+          for (const id of ids) await dbDeleteBook(id);
+          toast('تم حذف الكتب المحددة');
+          this.render();
+        });
+      },
+
+      editBook(id) {
+        state.editingBookId = id;
+        state.adminPage = 'add-book';
+        this.render();
+      },
+
+      deleteBook(id) {
+        this.confirmAction('حذف الكتاب', 'هل أنت متأكد من حذف هذا الكتاب نهائيًا؟', async () => {
+          state.books = state.books.filter(b => b.id !== id);
+          state.selectedBookIds = state.selectedBookIds.filter(x => x !== id);
+          await dbDeleteBook(id);
+          toast('تم حذف الكتاب بنجاح');
+          this.render();
+        });
+      },
+
+      adminAddBookView() {
+        const b = state.editingBookId ? state.books.find(x => x.id === state.editingBookId) : null;
+        const selectedCat = b ? b.category : (state.categories[0]?.name || 'الكتب المدرسية');
+        const isSchool = selectedCat === 'الكتب المدرسية';
+
+        return `
+          <form onsubmit="app.saveBook(event)" class="space-y-6 fade-in">
+            <section class="theme-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <h2 class="font-display font-bold text-base theme-accent flex items-center gap-2 pb-3 border-b theme-border">
+                <i data-lucide="book-open" class="w-4 h-4"></i> المجموعة الأولى: معلومات الكتاب الأساسية
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="image" class="w-3.5 h-3.5 theme-accent"></i> صورة الغلاف</label>
+                  <div class="flex items-center gap-2">
+                    <input type="text" id="f-cover" value="${escapeHtml(b?.cover || '')}" placeholder="رابط الصورة أو ارفع ملفًا..." class="flex-1 px-3.5 py-2.5 rounded-xl theme-input text-sm" />
+                    <label class="px-3.5 py-2.5 rounded-xl theme-bg-accent text-xs font-bold cursor-pointer flex items-center gap-1.5 shrink-0">
+                      <i data-lucide="upload" class="w-3.5 h-3.5"></i> رفع الغلاف
+                      <input type="file" accept="image/*" onchange="app.uploadCover(event)" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="book" class="w-3.5 h-3.5 theme-accent"></i> عنوان الكتاب *</label>
+                  <input type="text" id="f-title" required value="${escapeHtml(b?.title || '')}" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm" />
+                </div>
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="user" class="w-3.5 h-3.5 theme-accent"></i> اسم المؤلف *</label>
+                  <input type="text" id="f-author" required value="${escapeHtml(b?.author || '')}" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm" />
+                </div>
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="building-2" class="w-3.5 h-3.5 theme-accent"></i> دار النشر</label>
+                  <input type="text" id="f-publisher" value="${escapeHtml(b?.publisher || '')}" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm" />
+                </div>
+                <div class="md:col-span-2">
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="file-text" class="w-3.5 h-3.5 theme-accent"></i> وصف الكتاب</label>
+                  <textarea id="f-desc" rows="3" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm">${escapeHtml(b?.description || '')}</textarea>
+                </div>
+              </div>
+            </section>
+
+            <section class="theme-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <h2 class="font-display font-bold text-base theme-accent flex items-center gap-2 pb-3 border-b theme-border">
+                <i data-lucide="folder-tree" class="w-4 h-4"></i> المجموعة الثانية: تصنيف الكتاب
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="folder-tree" class="w-3.5 h-3.5 theme-accent"></i> نوع الكتاب (التصنيف الرئيسي) *</label>
+                  <select id="f-category" required onchange="app.toggleSchoolFields(this.value)" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm">
+                    ${state.categories.map(c => `<option value="${escapeHtml(c.name)}" ${selectedCat === c.name ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="folder" class="w-3.5 h-3.5 theme-accent"></i> التصنيف الفرعي</label>
+                  <input type="text" id="f-subcategory" list="subcategory-suggestions" value="${escapeHtml(b?.subcategory || '')}" placeholder="مثال: السيرة النبوية / الثانوي..." class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm" />
+                  <datalist id="subcategory-suggestions">${renderSubcategoryOptions(selectedCat)}</datalist>
+                </div>
+              </div>
+              <div id="school-fields-group" class="${isSchool ? '' : 'hidden'} grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 pt-3 border-t theme-border">
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="graduation-cap" class="w-3.5 h-3.5 theme-accent"></i> المستوى الدراسي</label>
+                  <select id="f-stage" class="w-full px-3 py-2.5 rounded-xl theme-input text-sm">
+                    <option value="">-- اختر --</option>
+                    ${STUDY_STAGES.map(s => `<option value="${s}" ${b?.stage === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="git-branch" class="w-3.5 h-3.5 theme-accent"></i> الشعبة (للثانوي)</label>
+                  <select id="f-stream" class="w-full px-3 py-2.5 rounded-xl theme-input text-sm">
+                    <option value="">-- لا يوجد --</option>
+                    ${SECONDARY_STREAMS.map(s => `<option value="${s}" ${b?.stream === s ? 'selected' : ''}>${s}</option>`).join('')}
+                  </select>
+                </div>
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="calendar" class="w-3.5 h-3.5 theme-accent"></i> السنة الدراسية</label>
+                  <input type="text" id="f-acadyear" value="${escapeHtml(b?.academicYear || '')}" placeholder="مثال: الثالثة ثانوي" class="w-full px-3 py-2.5 rounded-xl theme-input text-sm" />
+                </div>
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="book" class="w-3.5 h-3.5 theme-accent"></i> المادة الدراسية</label>
+                  <input type="text" id="f-subject" value="${escapeHtml(b?.subject || '')}" placeholder="مثال: الرياضيات" class="w-full px-3 py-2.5 rounded-xl theme-input text-sm" />
+                </div>
+              </div>
+            </section>
+
+            <section class="theme-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <h2 class="font-display font-bold text-base theme-accent flex items-center gap-2 pb-3 border-b theme-border">
+                <i data-lucide="hash" class="w-4 h-4"></i> المجموعة الثالثة: معلومات النشر
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div><label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="bookmark" class="w-3.5 h-3.5 theme-accent"></i> رقم الطبعة</label><input type="text" id="f-edition" value="${escapeHtml(b?.edition || '')}" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm" /></div>
+                <div><label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="calendar" class="w-3.5 h-3.5 theme-accent"></i> سنة النشر</label><input type="number" id="f-year" value="${escapeHtml(b?.year || '')}" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm" /></div>
+                <div><label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="barcode" class="w-3.5 h-3.5 theme-accent"></i> رقم ISBN</label><input type="text" id="f-isbn" value="${escapeHtml(b?.isbn || '')}" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm font-mono" /></div>
+                <div><label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="tag" class="w-3.5 h-3.5 theme-accent"></i> الكلمات المفتاحية</label><input type="text" id="f-keywords" value="${escapeHtml(b?.keywords || '')}" placeholder="مفصولة بفاصلة..." class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm" /></div>
+              </div>
+            </section>
+
+            <section class="theme-card rounded-2xl p-5 sm:p-6 space-y-4">
+              <h2 class="font-display font-bold text-base theme-accent flex items-center gap-2 pb-3 border-b theme-border">
+                <i data-lucide="package" class="w-4 h-4"></i> المجموعة الرابعة: حالة التوفر والمخزون
+              </h2>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div>
+                  <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="tag" class="w-3.5 h-3.5 theme-accent"></i> حالة الكتاب</label>
+                  <select id="f-status" class="w-full px-3 py-2.5 rounded-xl theme-input text-sm">
+                    <option value="auto" ${!b?.manualComingSoon ? 'selected' : ''}>تلقائي حسب عدد النسخ</option>
+                    <option value="coming" ${b?.manualComingSoon ? 'selected' : ''}>سيضاف قريبًا</option>
+                  </select>
+                </div>
+                <div><label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="package" class="w-3.5 h-3.5 theme-accent"></i> عدد النسخ</label><input type="number" id="f-qty" min="0" value="${b?.quantity ?? 5}" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm" /></div>
+                <div><label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="banknote" class="w-3.5 h-3.5 theme-accent"></i> السعر (اختياري)</label><input type="text" id="f-price" value="${escapeHtml(b?.price || '')}" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm" /></div>
+              </div>
+              <label class="inline-flex items-center gap-2 text-sm cursor-pointer pt-1">
+                <input type="checkbox" id="f-featured" ${b?.featured ? 'checked' : ''} class="w-4 h-4 accent-[var(--accent)]" />
+                <span>تمييز الكتاب في الصفحة الرئيسية</span>
+              </label>
+            </section>
+
+            <section class="theme-card rounded-2xl p-5 flex flex-wrap items-center gap-3">
+              <button type="submit" class="px-6 py-2.5 rounded-xl font-bold text-sm theme-bg-accent flex items-center gap-2"><i data-lucide="check" class="w-4 h-4"></i> ${b ? 'حفظ التعديلات' : 'حفظ الكتاب'}</button>
+              <button type="button" onclick="app.goAdmin('books')" class="px-6 py-2.5 rounded-xl font-medium text-sm theme-elevated flex items-center gap-2"><i data-lucide="x" class="w-4 h-4"></i> إلغاء</button>
+            </section>
+          </form>
+        `;
+      },
+
+      toggleSchoolFields(catName) {
+        const el = document.getElementById('school-fields-group');
+        if (el) el.classList.toggle('hidden', catName !== 'الكتب المدرسية');
+        const list = document.getElementById('subcategory-suggestions');
+        if (list) list.innerHTML = renderSubcategoryOptions(catName);
+      },
+
+      readImageFile(e, targetId, successMsg) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          toast('يرجى اختيار ملف صورة صالح', 'error');
+          e.target.value = '';
+          return;
+        }
+        if (file.size > 700 * 1024) {
+          toast('حجم الصورة كبير (يفضل أقل من 700 كيلوبايت لضمان سرعة الحفظ والمزامنة)', 'warning');
+        }
+        const r = new FileReader();
+        r.onload = () => {
+          const input = document.getElementById(targetId);
+          if (input) input.value = r.result;
+          toast(successMsg);
+          e.target.value = '';
+        };
+        r.onerror = () => {
+          toast('تعذرت قراءة ملف الصورة', 'error');
+          e.target.value = '';
+        };
+        r.readAsDataURL(file);
+      },
+
+      uploadCover(e) {
+        this.readImageFile(e, 'f-cover', 'تم رفع صورة الغلاف');
+      },
+
+      async saveBook(e) {
+        e.preventDefault();
+        const id = state.editingBookId || ('book-' + Date.now());
+        const title = document.getElementById('f-title').value.trim();
+        const author = document.getElementById('f-author').value.trim();
+        const isbn = document.getElementById('f-isbn').value.trim();
+
+        if (!title || !author) {
+          toast('يرجى إدخال عنوان الكتاب واسم المؤلف', 'error');
+          return;
+        }
+
+        const dup = state.books.find(b => b.id !== id && ((b.title === title && b.author === author) || (isbn && b.isbn === isbn)));
+        if (dup) {
+          toast('يوجد كتاب مسجل بالفعل بنفس العنوان والمؤلف أو رقم ISBN', 'error');
+          return;
+        }
+
+        const existingIndex = state.books.findIndex(b => b.id === id);
+        const existing = existingIndex !== -1 ? state.books[existingIndex] : null;
+        const category = document.getElementById('f-category').value;
+        const isSchool = category === 'الكتب المدرسية';
+
+        const book = {
+          id,
+          title,
+          author,
+          publisher: document.getElementById('f-publisher').value.trim(),
+          description: document.getElementById('f-desc').value.trim(),
+          cover: document.getElementById('f-cover').value.trim(),
+          category,
+          subcategory: document.getElementById('f-subcategory').value.trim(),
+          stage: isSchool ? (document.getElementById('f-stage')?.value || '') : '',
+          stream: isSchool ? (document.getElementById('f-stream')?.value || '') : '',
+          academicYear: isSchool ? (document.getElementById('f-acadyear')?.value.trim() || '') : '',
+          subject: isSchool ? (document.getElementById('f-subject')?.value.trim() || '') : '',
+          edition: document.getElementById('f-edition').value.trim(),
+          year: document.getElementById('f-year').value.trim(),
+          isbn,
+          keywords: document.getElementById('f-keywords').value.trim(),
+          manualComingSoon: document.getElementById('f-status').value === 'coming',
+          quantity: Math.max(0, Number(document.getElementById('f-qty').value || 0)),
+          price: document.getElementById('f-price').value.trim(),
+          featured: document.getElementById('f-featured').checked,
+          views: existing ? (existing.views || 0) : 0,
+          createdAt: existing ? existing.createdAt : new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        };
+
+        if (existing) state.books[existingIndex] = book;
+        else state.books.unshift(book);
+
+        await dbSaveBook(book);
+        toast(existing ? 'تم تحديث بيانات الكتاب بنجاح' : 'تم حفظ الكتاب الجديد بنجاح');
+        state.editingBookId = null;
+        state.adminPage = 'books';
+        this.render();
+      },
+
+      adminCategoriesView() {
+        return `
+          <div class="space-y-5 fade-in">
+            <form onsubmit="app.addCategory(event)" class="theme-card rounded-2xl p-5 flex flex-wrap gap-3 items-end">
+              <div class="flex-1 min-w-[200px]">
+                <label class="text-xs font-bold theme-text-muted flex items-center gap-1 mb-1"><i data-lucide="folder-plus" class="w-3.5 h-3.5 theme-accent"></i> اسم التصنيف الجديد</label>
+                <input type="text" id="new-cat-name" required class="w-full px-3.5 py-2 rounded-xl theme-input text-sm" />
+              </div>
+              <div class="flex-1 min-w-[200px]">
+                <label class="text-xs font-bold theme-text-muted flex items-center gap-1 mb-1"><i data-lucide="folder" class="w-3.5 h-3.5 theme-accent"></i> تصنيفات فرعية (مفصولة بفاصلة)</label>
+                <input type="text" id="new-cat-subs" class="w-full px-3.5 py-2 rounded-xl theme-input text-sm" />
+              </div>
+              <button type="submit" class="px-5 py-2.5 rounded-xl text-xs font-bold theme-bg-accent flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i> إضافة تصنيف</button>
+            </form>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              ${state.categories.map(c => `
+                <div class="theme-card rounded-2xl p-5 flex items-start justify-between gap-3">
+                  <div>
+                    <h3 class="font-display font-bold text-base theme-accent flex items-center gap-2"><i data-lucide="${escapeHtml(c.icon || 'folder')}" class="w-4 h-4"></i> ${escapeHtml(c.name)}</h3>
+                    <p class="text-xs theme-text-muted mt-1.5">${escapeHtml((c.subcategories || []).join('، '))}</p>
+                  </div>
+                  <button data-id="${escapeHtml(c.id)}" onclick="app.deleteCategory(this.dataset.id)" title="حذف التصنيف" class="p-2 rounded-xl theme-elevated hover:border-red-400"><i data-lucide="trash-2" class="w-4 h-4 text-red-400"></i></button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      },
+
+      async addCategory(e) {
+        e.preventDefault();
+        const name = document.getElementById('new-cat-name').value.trim();
+        if (!name) {
+          toast('يرجى إدخال اسم التصنيف', 'error');
+          return;
+        }
+        if (state.categories.some(c => c.name === name)) {
+          toast('هذا التصنيف موجود بالفعل', 'error');
+          return;
+        }
+        const subs = document.getElementById('new-cat-subs').value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+        const cat = { id: 'cat-' + Date.now(), name, icon: 'folder', subcategories: subs };
+        state.categories.push(cat);
+        await dbSaveCategory(cat);
+        toast('تمت إضافة التصنيف بنجاح');
+        this.render();
+      },
+
+      deleteCategory(id) {
+        this.confirmAction('حذف التصنيف', 'هل أنت متأكد من حذف هذا التصنيف؟', async () => {
+          state.categories = state.categories.filter(c => c.id !== id);
+          await dbDeleteCategory(id);
+          toast('تم حذف التصنيف');
+          this.render();
+        });
+      },
+
+      adminInventoryView() {
+        return `
+          <div class="theme-card rounded-2xl overflow-hidden fade-in">
+            <div class="overflow-x-auto">
+              <table class="w-full text-right text-xs">
+                <thead class="theme-elevated border-b theme-border">
+                  <tr><th class="p-3.5">الكتاب</th><th class="p-3.5">الكمية</th><th class="p-3.5">الحالة التلقائية</th></tr>
+                </thead>
+                <tbody class="divide-y theme-border">
+                  ${state.books.length === 0 ? `<tr><td colspan="3" class="p-8 text-center theme-text-muted">لا توجد كتب في المخزون حاليًا.</td></tr>` : state.books.map(b => {
+                    const a = getAvailability(b);
+                    const safeId = escapeHtml(b.id);
+                    return `
+                      <tr>
+                        <td class="p-3.5 font-bold">${escapeHtml(b.title)}</td>
+                        <td class="p-3.5">
+                          <div class="flex items-center gap-2">
+                            <button data-id="${safeId}" onclick="app.adjustQty(this.dataset.id, -1)" class="w-7 h-7 rounded-lg theme-elevated hover:border-[var(--accent)] font-bold flex items-center justify-center"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+                            <span class="w-8 text-center font-bold text-sm">${Number(b.quantity || 0)}</span>
+                            <button data-id="${safeId}" onclick="app.adjustQty(this.dataset.id, 1)" class="w-7 h-7 rounded-lg theme-elevated hover:border-[var(--accent)] font-bold flex items-center justify-center"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+                          </div>
+                        </td>
+                        <td class="p-3.5"><span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border text-[10px] font-bold ${a.cls}"><i data-lucide="${a.icon}" class="w-3 h-3"></i> ${a.label}</span></td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      },
+
+      async adjustQty(id, delta) {
+        const b = state.books.find(x => x.id === id);
+        if (!b) return;
+        b.quantity = Math.max(0, Number(b.quantity || 0) + delta);
+        b.updatedAt = new Date().toISOString();
+        await dbSaveBook(b);
+        this.render();
+      },
+
+      adminImportView() {
+        return `
+          <div class="theme-card rounded-2xl p-6 max-w-2xl space-y-4 fade-in">
+            <h2 class="font-display font-bold text-lg theme-accent flex items-center gap-2"><i data-lucide="download" class="w-5 h-5"></i> استيراد الكتب (JSON)</h2>
+            <p class="text-xs theme-text-muted leading-relaxed">يمكنك استعادة نسخة احتياطية كاملة بصيغة JSON تحتوي على الكتب والتصنيفات والإعدادات.</p>
+            <label class="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-sm theme-bg-accent cursor-pointer">
+              <i data-lucide="upload" class="w-4 h-4"></i> اختيار ملف JSON للاستيراد
+              <input type="file" accept=".json,application/json" onchange="app.importJSON(event)" class="hidden" />
+            </label>
+          </div>
+        `;
+      },
+
+      adminExportView() {
+        return `
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-3xl fade-in">
+            <div class="theme-card rounded-2xl p-6 space-y-3">
+              <h3 class="font-display font-bold text-base theme-accent flex items-center gap-2"><i data-lucide="file-spreadsheet" class="w-5 h-5"></i> تصدير إلى Excel (CSV)</h3>
+              <p class="text-xs theme-text-muted">ملف متوافق مع Microsoft Excel بترميز UTF-8 العربي.</p>
+              <button onclick="app.exportCSV()" class="w-full py-2.5 rounded-xl font-bold text-sm theme-bg-accent flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4"></i> تنزيل CSV</button>
+            </div>
+            <div class="theme-card rounded-2xl p-6 space-y-3">
+              <h3 class="font-display font-bold text-base theme-accent flex items-center gap-2"><i data-lucide="database" class="w-5 h-5"></i> نسخة احتياطية كاملة (JSON)</h3>
+              <p class="text-xs theme-text-muted">يحفظ جميع الكتب والتصنيفات والإعدادات في ملف واحد.</p>
+              <button onclick="app.exportJSON()" class="w-full py-2.5 rounded-xl font-bold text-sm theme-bg-accent flex items-center justify-center gap-2"><i data-lucide="download" class="w-4 h-4"></i> تنزيل JSON</button>
+            </div>
+          </div>
+        `;
+      },
+
+      downloadBlob(content, mimeType, filename) {
+        const url = URL.createObjectURL(new Blob([content], { type: mimeType }));
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      },
+
+      exportCSV() {
+        const headers = ['العنوان', 'المؤلف', 'دار النشر', 'التصنيف', 'الفرعي', 'النسخ', 'ISBN'];
+        const rows = state.books.map(b => [b.title, b.author, b.publisher, b.category, b.subcategory, b.quantity, b.isbn].map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(','));
+        const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n');
+        this.downloadBlob(csv, 'text/csv;charset=utf-8;', 'maktabat-tayba.csv');
+        toast('تم تصدير ملف CSV بنجاح');
+      },
+
+      exportJSON() {
+        const data = JSON.stringify({ books: state.books, categories: state.categories, settings: state.settings }, null, 2);
+        this.downloadBlob(data, 'application/json', 'maktabat-tayba-backup.json');
+        toast('تم تصدير النسخة الاحتياطية JSON');
+      },
+
+      importJSON(e) {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const r = new FileReader();
+        r.onload = async () => {
+          try {
+            const p = JSON.parse(r.result);
+            if (!p || typeof p !== 'object') throw new Error('Invalid JSON structure');
+            if (Array.isArray(p.books)) {
+              const normalizedBooks = p.books
+                .filter(b => b && typeof b === 'object' && b.title)
+                .map((b, idx) => ({ ...b, id: b.id || (`book-${Date.now()}-${idx}`) }));
+              state.books = normalizedBooks;
+              for (const b of normalizedBooks) await dbSaveBook(b);
+            }
+            if (Array.isArray(p.categories)) {
+              const normalizedCats = p.categories
+                .filter(c => c && typeof c === 'object' && c.name)
+                .map((c, idx) => ({ ...c, id: c.id || (`cat-${Date.now()}-${idx}`), subcategories: Array.isArray(c.subcategories) ? c.subcategories : [] }));
+              state.categories = normalizedCats;
+              for (const c of normalizedCats) await dbSaveCategory(c);
+            }
+            if (p.settings && typeof p.settings === 'object') {
+              state.settings = { ...state.settings, ...p.settings };
+              document.title = `${state.settings.libName} | الفهرس الإلكتروني الرسمي`;
+              await dbSaveSettings();
+            }
+            persistLocalState();
+            toast('تم استيراد النسخة الاحتياطية بنجاح');
+            this.render();
+          } catch (err) {
+            toast('ملف JSON غير صالح', 'error');
+          } finally {
+            e.target.value = '';
+          }
+        };
+        r.readAsText(file);
+      },
+
+      adminSettingsView() {
+        return `
+          <form onsubmit="app.saveSettings(event)" class="theme-card rounded-2xl p-6 max-w-2xl space-y-4 fade-in">
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="type" class="w-3.5 h-3.5 theme-accent"></i> اسم المكتبة</label>
+              <input type="text" id="s-name" value="${escapeHtml(state.settings.libName)}" required class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm" />
+            </div>
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="align-right" class="w-3.5 h-3.5 theme-accent"></i> العبارة الترحيبية</label>
+              <textarea id="s-tagline" rows="2" class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm">${escapeHtml(state.settings.tagline)}</textarea>
+            </div>
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="image" class="w-3.5 h-3.5 theme-accent"></i> شعار المكتبة</label>
+              <div class="flex items-center gap-2">
+                <input type="text" id="s-logo" value="${escapeHtml(state.settings.logoUrl || '')}" placeholder="رابط الشعار..." class="flex-1 px-3.5 py-2.5 rounded-xl theme-input text-sm" />
+                <label class="px-3.5 py-2.5 rounded-xl theme-bg-accent text-xs font-bold cursor-pointer flex items-center gap-1.5 shrink-0">
+                  <i data-lucide="upload" class="w-3.5 h-3.5"></i> رفع شعار
+                  <input type="file" accept="image/*" onchange="app.uploadLogo(event)" class="hidden" />
+                </label>
+              </div>
+            </div>
+            <div>
+              <label class="flex items-center gap-1.5 text-xs font-bold mb-1.5 theme-text-muted"><i data-lucide="lock" class="w-3.5 h-3.5 theme-accent"></i> كلمة مرور لوحة الإدارة</label>
+              <input type="text" id="s-pass" value="${escapeHtml(state.settings.adminPassword)}" required class="w-full px-3.5 py-2.5 rounded-xl theme-input text-sm font-mono" />
+            </div>
+            <div class="pt-2 flex flex-wrap gap-3">
+              <button type="submit" class="px-6 py-2.5 rounded-xl font-bold text-sm theme-bg-accent flex items-center gap-2"><i data-lucide="check" class="w-4 h-4"></i> حفظ الإعدادات</button>
+              <button type="button" onclick="app.clearAllBooks()" class="px-5 py-2.5 rounded-xl font-bold text-sm bg-red-500/15 text-red-400 border border-red-500/30 flex items-center gap-2"><i data-lucide="trash-2" class="w-4 h-4"></i> مسح جميع الكتب</button>
+            </div>
+          </form>
+        `;
+      },
+
+      uploadLogo(e) {
+        this.readImageFile(e, 's-logo', 'تم رفع الشعار');
+      },
+
+      async saveSettings(e) {
+        e.preventDefault();
+        const libName = document.getElementById('s-name').value.trim();
+        const adminPassword = document.getElementById('s-pass').value.trim();
+        if (!libName || !adminPassword) {
+          toast('اسم المكتبة وكلمة المرور حقول إلزامية', 'error');
+          return;
+        }
+        state.settings.libName = libName;
+        state.settings.tagline = document.getElementById('s-tagline').value.trim();
+        state.settings.logoUrl = document.getElementById('s-logo').value.trim();
+        state.settings.adminPassword = adminPassword;
+        document.title = `${state.settings.libName} | الفهرس الإلكتروني الرسمي`;
+        await dbSaveSettings();
+        toast('تم حفظ الإعدادات بنجاح');
+        this.render();
+      },
+
+      clearAllBooks() {
+        this.confirmAction('مسح جميع الكتب', 'هل أنت متأكد من حذف جميع الكتب من قاعدة البيانات؟ لا يمكن التراجع.', async () => {
+          const all = [...state.books];
+          state.books = [];
+          state.selectedBookIds = [];
+          for (const b of all) await dbDeleteBook(b.id);
+          toast('تم مسح جميع الكتب');
+          this.render();
+        });
+      }
+    };
+
+    window.addEventListener('DOMContentLoaded', () => {
+      app.init();
+      if ('serviceWorker' in navigator && window.location.protocol.startsWith('http')) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      }
+    });
+  </script>
+</body>
+</html>
